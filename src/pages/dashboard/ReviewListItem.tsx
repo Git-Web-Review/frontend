@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { DateTimeText } from "../../components/DateTimeText";
 import { GitBranchIcon } from "../../components/GitBranchIcon";
 import { useI18n } from "../../i18n/I18nProvider";
@@ -43,7 +43,6 @@ export function ReviewListItem({
   onDelete,
 }: ReviewListItemProps) {
   const { t } = useI18n();
-  const navigate = useNavigate();
 
   const reviewersTooltip = review.reviewers.length
     ? review.reviewers.map(reviewerLabel).join("\n")
@@ -51,11 +50,7 @@ export function ReviewListItem({
 
   return (
     <div className="list-group-item review-list-item">
-      <button
-        className="review-row"
-        type="button"
-        onClick={() => navigate(`/review/${review.id}`)}
-      >
+      <Link className="review-row" to={`/review/${review.id}`}>
         <div className="review-row-main">
           <span className="review-row-title text-break">
             {reviewTitle(review)}
@@ -129,7 +124,7 @@ export function ReviewListItem({
             value={review.updatedAt}
           />
         </div>
-      </button>
+      </Link>
       {canDelete ? (
         <div className="dropdown review-actions">
           <button
