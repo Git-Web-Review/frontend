@@ -297,3 +297,72 @@
   color: var(--ink-2);
   opacity: 0.55;
 }
+
+/* Reviewer acks: one row per reviewer, as GitHub's reviewers sidebar. */
+.reviewer-acks {
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+}
+
+.reviewer-acks-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface);
+  border-radius: 6px 6px 0 0;
+}
+
+.reviewer-acks > .text-secondary {
+  padding: var(--space-2) var(--space-3);
+}
+
+.reviewer-acks-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reviewer-acks-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+}
+
+.reviewer-acks-row + .reviewer-acks-row {
+  border-top: 1px solid var(--color-border);
+}
+
+.reviewer-acks-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-weight: 600;
+}
+
+.reviewer-acks-state {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: 0.8125rem;
+}
+
+.reviewer-acks-state.is-done {
+  color: var(--color-add-ink);
+}
+
+.reviewer-acks-state.is-partial {
+  color: var(--color-warn-ink);
+}
+
+.reviewer-acks-state.is-waiting {
+  color: var(--ink-3);
+}
+
+.reviewer-acks-date {
+  color: var(--ink-3);
+  margin-left: var(--space-1);
+}

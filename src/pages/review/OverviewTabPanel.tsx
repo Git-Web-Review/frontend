@@ -8,6 +8,7 @@ import type {
   ReviewUserSummary,
 } from "../../types/api";
 import { CollapsibleDescription } from "./CollapsibleDescription";
+import { ReviewerAcksPanel } from "./ReviewerAcksPanel";
 import { ReviewFieldValues } from "./ReviewFieldValues";
 import { ReviewSourceSummary } from "./ReviewSourceSummary";
 import type { CommentTarget, ReviewCommentThread } from "./review-utils";
@@ -143,6 +144,11 @@ export function OverviewTabPanel({
           />
         </div>
         <div className="col-lg-5">
+          <ReviewerAcksPanel
+            review={review}
+            idToken={idToken}
+            renderUserLabel={renderUserLabel}
+          />
           <div className="mb-3">
             <span className="form-label d-block">{t("owner")}</span>
             <span className="badge text-bg-secondary">

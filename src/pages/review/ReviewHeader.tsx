@@ -5,6 +5,7 @@ import { reviewStatusBadgeClass } from "../../utils/reviewStatus";
 import type { ReviewCommit, ReviewItem } from "../../types/api";
 import { gitwebBrowseUrl } from "./gitweb-links";
 import { ReviewerActionSplit } from "./ReviewerActionSplit";
+import { reviewerAcks } from "./review-display";
 import { canManageReview, type PermissionUser } from "./review-permissions";
 import type { ReviewTab } from "./review-utils";
 
@@ -78,6 +79,9 @@ export function ReviewHeader({
   onDeleteReview,
 }: ReviewHeaderProps) {
   const { t } = useI18n();
+  const ackedReviewerCount = reviewerAcks(review).filter(
+    (row) => row.done,
+  ).length;
 
   return (
     <>
@@ -205,6 +209,13 @@ export function ReviewHeader({
               <span className="badge review-meta-badge">
                 {ackedCommitCount}/{review.commits.length}{" "}
                 {t("commitsAckedProgress")}
+              </span>
+            ) : null}
+            {review.reviewers.length ? (
+              <span className="badge review-meta-badge">
+                <i className="bi bi-people me-1" aria-hidden="true" />
+                {ackedReviewerCount}/{review.reviewers.length}{" "}
+                {t("reviewersAckedProgress")}
               </span>
             ) : null}
             <span className="badge review-meta-badge" title={t("reviewVersion")}>

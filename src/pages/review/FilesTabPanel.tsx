@@ -132,7 +132,7 @@ export function FilesTabPanel({
           title={commit.acks.map((ack) => renderUserLabel(ack.user)).join(", ")}
         >
           <i className="bi bi-check2-circle me-1" aria-hidden="true" />
-          {commit.acks.length}
+          {commit.acks.length}/{review.reviewers.length}
         </span>
       ) : null}
       {isReviewer && review.status !== "CLOSED" && commitAckedByMe(commit) ? (

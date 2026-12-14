@@ -121,3 +121,20 @@ export const commentRoleLabel = (
   }
   return null;
 };
+
+/**
+ * Each reviewer with the commits they acked: done once they acked them all,
+ * which is what the backend waits for from everyone to ack the review.
+ */
+export const reviewerAcks = (review: ReviewItem) =>
+  review.reviewers.map((reviewer) => {
+    const acks = review.commits.flatMap((commit) =>
+      commit.acks.filter((ack) => ack.userId === reviewer.userId),
+    );
+    return {
+      reviewer,
+      ackedCount: acks.length,
+      lastAckAt: acks.map((ack) => ack.acknowledgedAt).sort().at(-1) ?? null,
+      done: review.commits.length > 0 && acks.length === review.commits.length,
+    };
+  });
