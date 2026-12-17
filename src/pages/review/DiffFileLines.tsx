@@ -47,7 +47,7 @@ export function useStableCallback<Args extends unknown[]>(
 }
 
 /** Height of a diff line, to keep room for the lines not rendered yet. */
-const estimatedLineHeightPx = 21;
+export const estimatedLineHeightPx = 21;
 
 /** Lines per block of a file diff, each block rendered when near the screen. */
 const blockSize = 200;
@@ -56,7 +56,7 @@ const blockSize = 200;
  * `children` rendered once the block nears the screen (and kept), an empty
  * box of `height` until then. `eager` renders it at once.
  */
-function LazyBlock({
+export function LazyBlock({
   eager,
   height,
   children,
@@ -224,7 +224,11 @@ const DiffLine = memo(function DiffLine({
         </button>
         <code
           className="diff-line-code hljs"
-          dangerouslySetInnerHTML={highlightedCode(row.text, language, wordRange)}
+          dangerouslySetInnerHTML={highlightedCode(
+            row.text,
+            language,
+            wordRange,
+          )}
         />
       </div>
       {composerOpen || threads.length ? (
@@ -278,8 +282,9 @@ export const DiffFileLines = memo(function DiffFileLines({
     searchParams.get("file") === path ? Number(searchParams.get("line")) : null;
   const blockStarts = useMemo(
     () =>
-      Array.from({ length: Math.ceil(rows.length / blockSize) }, (_, block) =>
-        block * blockSize,
+      Array.from(
+        { length: Math.ceil(rows.length / blockSize) },
+        (_, block) => block * blockSize,
       ),
     [rows],
   );
@@ -295,14 +300,16 @@ export const DiffFileLines = memo(function DiffFileLines({
   // Blocks with comments or the open composer are rendered at once, so the
   // comment navigation finds their anchors.
   const eagerBlock = (start: number) =>
-    rows.slice(start, start + blockSize).some(
-      (row) =>
-        row.kind === "line" &&
-        row.lineNumber !== null &&
-        (row.lineNumber === linkedLine ||
-          composerKey === targetKey(lineTargetOf(row)) ||
-          threadsForTarget(lineTargetOf(row)).length > 0),
-    );
+    rows
+      .slice(start, start + blockSize)
+      .some(
+        (row) =>
+          row.kind === "line" &&
+          row.lineNumber !== null &&
+          (row.lineNumber === linkedLine ||
+            composerKey === targetKey(lineTargetOf(row)) ||
+            threadsForTarget(lineTargetOf(row)).length > 0),
+      );
 
   const renderRow = (row: DiffRenderRow, index: number) => {
     if (row.kind === "hunk") {

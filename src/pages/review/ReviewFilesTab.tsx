@@ -79,13 +79,6 @@ export function ReviewFilesTab({
     review.commits[0] ??
     null;
 
-  // The patches of a commit are fetched once it is shown.
-  useEffect(() => {
-    if (activeCommit) {
-      commitDiffs.load(activeCommit);
-    }
-  }, [activeCommit?.id, activeCommit?.hash]);
-
   // Left/right arrows move to the previous/next commit, unless typing.
   const activeCommitId = activeCommit?.id;
   useEffect(() => {
@@ -94,8 +87,7 @@ export function ReviewFilesTab({
       if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey)
         return;
       const target = event.target as HTMLElement | null;
-      if (target?.closest("input, textarea, select, [contenteditable]"))
-        return;
+      if (target?.closest("input, textarea, select, [contenteditable]")) return;
       const index = review.commits.findIndex(
         (commit) => commit.id === activeCommitId,
       );
@@ -166,9 +158,8 @@ export function ReviewFilesTab({
         void fileViews.toggleFileViewed(commit, filePath)
       }
       openDiffLocation={diffNavigation.openDiffLocation}
-      activeCommitFiles={
-        activeCommit ? commitDiffs.filesOf(activeCommit) : []
-      }
+      activeCommitFiles={activeCommit?.gitDiff.files ?? []}
+      commitDiffs={commitDiffs}
       renderUserLabel={userLabel}
       commitAckedByMe={permissions.commitAckedByMe}
       savingCommitAckIds={statusActions.savingCommitAckIds}

@@ -7,10 +7,12 @@ import { useCloseMenusOnOutsideClick } from "../../utils/useCloseMenusOnOutsideC
 import type {
   CommitLogLinkRule,
   ReviewCommit,
+  ReviewDiffFile,
   ReviewItem,
   ReviewUserSummary,
 } from "../../types/api";
 import { CommitFileList } from "./CommitFileList";
+import type { CommitDiffs } from "./hooks/useCommitDiffs";
 import { DiffFileCard } from "./DiffFileCard";
 import { CommentSlotsContext, useStableCallback } from "./DiffFileLines";
 import { linkedCommitLog } from "./gitweb-links";
@@ -22,7 +24,7 @@ import {
   type ReviewCommentThread,
 } from "./review-utils";
 
-type DiffFiles = ReviewItem["gitDiff"]["files"];
+type DiffFiles = ReviewDiffFile[];
 
 type FilesTabPanelProps = {
   review: ReviewItem;
@@ -53,8 +55,8 @@ type FilesTabPanelProps = {
   savingFileViewKeys: string[];
   toggleFileViewed: (commit: ReviewCommit, filePath: string) => void;
   openDiffLocation: (target: CommentTarget) => void;
-  /** `null` while the patches of the commit are loading. */
-  activeCommitFiles: DiffFiles | null;
+  activeCommitFiles: DiffFiles;
+  commitDiffs: CommitDiffs;
   renderUserLabel: (user: ReviewUserSummary) => ReactNode;
   commitAckedByMe: (commit: ReviewCommit) => boolean;
   savingCommitAckIds: string[];
@@ -98,6 +100,7 @@ export function FilesTabPanel({
   toggleFileViewed,
   openDiffLocation,
   activeCommitFiles,
+  commitDiffs,
   renderUserLabel,
   commitAckedByMe,
   savingCommitAckIds,
@@ -356,13 +359,11 @@ export function FilesTabPanel({
                     )}
                   </details>
                 ) : null}
-                {activeCommitFiles ? (
-                  <CommitFileList
-                    commitHash={activeCommit.hash}
-                    files={activeCommitFiles}
-                    gitwebUrl={review.gitwebProjectUrl ?? review.gitwebUrl}
-                  />
-                ) : null}
+                <CommitFileList
+                  commitHash={activeCommit.hash}
+                  files={activeCommitFiles}
+                  gitwebUrl={review.gitwebProjectUrl ?? review.gitwebUrl}
+                />
               </div>
               <CommentSlotsContext.Provider
                 value={{
@@ -383,16 +384,7 @@ export function FilesTabPanel({
     </div>
   );
 
-  function renderGitDiff(commit: ReviewCommit, diffFiles: DiffFiles | null) {
-    if (!diffFiles) {
-      return (
-        <div className="empty-state border rounded d-flex align-items-center justify-content-center gap-3">
-          <span className="spinner-border spinner-border-sm text-primary" />
-          {t("loadingDiff")}
-        </div>
-      );
-    }
-
+  function renderGitDiff(commit: ReviewCommit, diffFiles: DiffFiles) {
     if (diffFiles.length === 0) {
       return (
         <div className="empty-state border rounded">
@@ -412,6 +404,8 @@ export function FilesTabPanel({
           gitwebUrl={review.gitwebProjectUrl ?? review.gitwebUrl}
           commit={commit}
           file={file}
+          patch={commitDiffs.patchOf(commit, file.path)}
+          onNeedPatch={commitDiffs.requestPatch}
           expanded={fileExpanded}
           onToggleExpanded={() =>
             setExpandedFileKeys((current) => ({

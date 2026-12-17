@@ -391,7 +391,6 @@ export type ReviewItem = {
   commits: ReviewCommit[];
   reviewers: ReviewReviewer[];
   fieldValues: ReviewFieldValue[];
-  gitDiff: ReviewDiff;
 };
 
 export type ReviewPreviewCommitOption = {

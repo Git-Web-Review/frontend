@@ -2,7 +2,6 @@ import type { useI18n } from "../../i18n/I18nProvider";
 import type {
   CurrentUser,
   ReviewComment,
-  ReviewCommit,
   ReviewField,
   ReviewItem,
   ReviewUserSummary,
@@ -46,19 +45,8 @@ export const shortHash = (value: string | null) => value?.slice(0, 12) ?? null;
 export const sourceBranchLabel = (review: ReviewItem) =>
   review.sourceBranch || "master";
 
-/** A single-commit review may keep its diff on the review itself. */
-export const commitDiffFiles = (review: ReviewItem, commit: ReviewCommit) =>
-  commit.gitDiff.files.length || review.commits.length > 1
-    ? commit.gitDiff.files
-    : review.gitDiff.files;
-
 export const totalDiffFileCount = (review: ReviewItem) =>
-  review.commits.length
-    ? review.commits.reduce(
-        (sum, commit) => sum + commitDiffFiles(review, commit).length,
-        0,
-      )
-    : review.gitDiff.files.length;
+  review.commits.reduce((sum, commit) => sum + commit.gitDiff.files.length, 0);
 
 /** Who a mention can be named after without asking the backend. */
 export const mentionableUsers = (

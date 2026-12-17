@@ -1,10 +1,10 @@
 import { Fragment } from "react";
 import { useI18n } from "../../i18n/I18nProvider";
-import type { ReviewItem } from "../../types/api";
+import type { ReviewDiffFile } from "../../types/api";
 import { gitwebFileActions, type GitwebFileAction } from "./gitweb-links";
 import { diffBlobHashes } from "./review-utils";
 
-type DiffFile = ReviewItem["gitDiff"]["files"][number];
+type DiffFile = ReviewDiffFile;
 
 /** gitweb's own wording, in its own order, so the row reads the same. */
 const fileActions: GitwebFileAction[] = [

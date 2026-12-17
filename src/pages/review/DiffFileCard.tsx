@@ -1,17 +1,25 @@
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
+import { useSearchParams } from "react-router-dom";
 import { useI18n } from "../../i18n/I18nProvider";
-import type { ReviewCommit, ReviewItem } from "../../types/api";
+import type { ReviewCommit, ReviewDiffFile } from "../../types/api";
 import { targetKey } from "./comment-threads";
 import { languageForPath } from "./diff-highlight";
-import { DiffFileLines } from "./DiffFileLines";
+import {
+  DiffFileLines,
+  estimatedLineHeightPx,
+  LazyBlock,
+} from "./DiffFileLines";
 import type { CommentTarget, ReviewCommentThread } from "./review-utils";
 
-type DiffFile = ReviewItem["gitDiff"]["files"][number];
+type DiffFile = ReviewDiffFile;
 
 type DiffFileCardProps = {
   gitwebUrl: string;
   commit: ReviewCommit;
   file: DiffFile;
+  /** The full patch, `null` until loaded: `file.patch` is only its header. */
+  patch: string | null;
+  onNeedPatch: (commit: ReviewCommit, path: string) => void;
   expanded: boolean;
   onToggleExpanded: () => void;
   commentCount: number;
@@ -32,6 +40,8 @@ export function DiffFileCard({
   gitwebUrl,
   commit,
   file,
+  patch,
+  onNeedPatch,
   expanded,
   onToggleExpanded,
   commentCount,
@@ -65,6 +75,18 @@ export function DiffFileCard({
     inlineCommentTarget.lineNumber !== null
       ? targetKey(inlineCommentTarget)
       : null;
+
+  // Files with comments, an open composer or a `?file=` link load at once,
+  // so the comment navigation finds their anchors.
+  const [searchParams] = useSearchParams();
+  const eager =
+    commentCount > 0 ||
+    lineComposerKey !== null ||
+    searchParams.get("file") === file.path;
+
+  // Changed lines, plus some context, until the patch is there.
+  const placeholderHeight =
+    (file.additions + file.deletions + 8) * estimatedLineHeightPx;
 
   return (
     <div className="card mb-3" id={anchorId(fileTarget)}>
@@ -140,19 +162,70 @@ export function DiffFileCard({
       {fileComposerOpen ? renderComposer() : null}
       {expanded ? renderThreads(fileCommentThreads) : null}
       {expanded ? (
-        <DiffFileLines
-          patch={file.patch}
-          path={file.path}
-          oldPath={file.oldPath}
-          language={language}
-          commitHash={commit.hash}
-          gitwebUrl={gitwebUrl}
-          threadsForTarget={threadsForTarget}
-          composerKey={lineComposerKey}
-          onToggleComment={onToggleComment}
-          onOpenLocation={onOpenLocation}
-        />
+        <LazyBlock eager={eager} height={placeholderHeight}>
+          {() => (
+            <FilePatch
+              commit={commit}
+              path={file.path}
+              patch={patch}
+              onNeedPatch={onNeedPatch}
+              height={placeholderHeight}
+            >
+              {(fullPatch) => (
+                <DiffFileLines
+                  patch={fullPatch}
+                  path={file.path}
+                  oldPath={file.oldPath}
+                  language={language}
+                  commitHash={commit.hash}
+                  gitwebUrl={gitwebUrl}
+                  threadsForTarget={threadsForTarget}
+                  composerKey={lineComposerKey}
+                  onToggleComment={onToggleComment}
+                  onOpenLocation={onOpenLocation}
+                />
+              )}
+            </FilePatch>
+          )}
+        </LazyBlock>
       ) : null}
+    </div>
+  );
+}
+
+/** Asks for the patch of a file once rendered, a loading box until then. */
+function FilePatch({
+  commit,
+  path,
+  patch,
+  onNeedPatch,
+  height,
+  children,
+}: {
+  commit: ReviewCommit;
+  path: string;
+  patch: string | null;
+  onNeedPatch: (commit: ReviewCommit, path: string) => void;
+  height: number;
+  children: (patch: string) => ReactNode;
+}) {
+  const { t } = useI18n();
+  const loaded = patch !== null;
+  useEffect(() => {
+    if (!loaded) {
+      onNeedPatch(commit, path);
+    }
+  }, [loaded, commit, path, onNeedPatch]);
+
+  return patch !== null ? (
+    children(patch)
+  ) : (
+    <div
+      className="diff-viewer d-flex align-items-start justify-content-center gap-2 pt-3 text-secondary"
+      style={{ height }}
+    >
+      <span className="spinner-border spinner-border-sm" />
+      {t("loadingDiff")}
     </div>
   );
 }
