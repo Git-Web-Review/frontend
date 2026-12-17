@@ -5,6 +5,7 @@ import type {
   ReviewItem,
 } from "../../types/api";
 import {
+  commentTargetCommit,
   commentThreadIndex,
   commentThreadsFrom,
   diffAnchorId,
@@ -30,7 +31,7 @@ const noLineThreads: ReviewCommentThread[] = [];
 /** The Files tab, wired to the page state it reads and changes. */
 export function ReviewFilesTab({
   review,
-  reviewComments,
+  reviewComments: postedComments,
   currentUser,
   commitLogLinkRules,
   permissions,
@@ -61,6 +62,19 @@ export function ReviewFilesTab({
   commitActionMenuOpenId: string | null;
   setCommitActionMenuOpenId: (commitId: string | null) => void;
 }) {
+  // Comments drawn on the commit they resolve to, as the Comments tab links
+  // them: an abbreviated hash, or the hash of a version a sync replaced (a
+  // comment posted from a stale page), lands on the last commit of the file.
+  const reviewComments = useMemo(
+    () =>
+      postedComments.map((comment) => {
+        const commit = commentTargetCommit(review.commits, comment);
+        return commit && commit.hash !== comment.commitHash
+          ? { ...comment, commitHash: commit.hash }
+          : comment;
+      }),
+    [postedComments, review.commits],
+  );
   const threadsForTarget = useMemo(
     () => commentThreadIndex(reviewComments),
     [reviewComments],
