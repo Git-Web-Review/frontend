@@ -251,6 +251,7 @@ export const DiffFileLines = memo(function DiffFileLines({
   commitHash,
   gitwebUrl,
   threadsForTarget,
+  lineThreads,
   composerKey,
   onToggleComment,
   onOpenLocation,
@@ -262,6 +263,8 @@ export const DiffFileLines = memo(function DiffFileLines({
   commitHash: string;
   gitwebUrl: string;
   threadsForTarget: (target: CommentTarget) => ReviewCommentThread[];
+  /** Every line thread of the file, to show those off its diff. */
+  lineThreads: ReviewCommentThread[];
   /** Key of the line whose composer is open in this file, if any. */
   composerKey: string | null;
   onToggleComment: (target: CommentTarget) => void;
@@ -310,6 +313,21 @@ export const DiffFileLines = memo(function DiffFileLines({
             composerKey === targetKey(lineTargetOf(row)) ||
             threadsForTarget(lineTargetOf(row)).length > 0),
       );
+
+  // Threads on a line the diff does not show anymore: listed at the top of
+  // the file, with their line, rather than lost.
+  const offDiffThreads = useMemo(() => {
+    const shownLines = new Set(
+      rows.flatMap((row) =>
+        row.kind === "line" && row.lineNumber !== null
+          ? [`${row.lineNumber}:${row.side}`]
+          : [],
+      ),
+    );
+    return lineThreads.filter(
+      (thread) => !shownLines.has(`${thread.lineNumber}:${thread.side}`),
+    );
+  }, [rows, lineThreads]);
 
   const renderRow = (row: DiffRenderRow, index: number) => {
     if (row.kind === "hunk") {
@@ -370,6 +388,18 @@ export const DiffFileLines = memo(function DiffFileLines({
 
   return (
     <div className="diff-viewer">
+      {offDiffThreads.map((thread) => (
+        <div
+          className="diff-line-block"
+          id={diffAnchorId(thread)}
+          key={thread.commentId}
+        >
+          <div className="small text-secondary px-2 py-1">
+            {t("commentLineOffDiff", { line: String(thread.lineNumber) })}
+          </div>
+          <LineComments threads={[thread]} composerOpen={false} />
+        </div>
+      ))}
       {blockStarts.map((start) => (
         <LazyBlock
           key={start}

@@ -271,6 +271,7 @@
     "selectReview": "Select a review.",
     "loadingReview": "Loading review...",
     "loadingDiff": "Loading diff...",
+    "commentLineOffDiff": "Line {line}, no longer in this diff",
     "reviewNotFound": "Review not found.",
     "backToDashboard": "Back to dashboard",
     "diffNotAvailable": "No diff available for this review.",

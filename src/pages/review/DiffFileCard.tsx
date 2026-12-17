@@ -23,6 +23,7 @@ type DiffFileCardProps = {
   expanded: boolean;
   onToggleExpanded: () => void;
   commentCount: number;
+  lineThreads: ReviewCommentThread[];
   viewed: boolean;
   canMarkViewed: boolean;
   savingViewed: boolean;
@@ -45,6 +46,7 @@ export function DiffFileCard({
   expanded,
   onToggleExpanded,
   commentCount,
+  lineThreads,
   viewed,
   canMarkViewed,
   savingViewed,
@@ -180,6 +182,7 @@ export function DiffFileCard({
                   commitHash={commit.hash}
                   gitwebUrl={gitwebUrl}
                   threadsForTarget={threadsForTarget}
+                  lineThreads={lineThreads}
                   composerKey={lineComposerKey}
                   onToggleComment={onToggleComment}
                   onOpenLocation={onOpenLocation}

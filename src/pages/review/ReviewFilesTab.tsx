@@ -6,6 +6,7 @@ import type {
 } from "../../types/api";
 import {
   commentThreadIndex,
+  commentThreadsFrom,
   diffAnchorId,
   targetKey,
   threadCount,
@@ -22,6 +23,9 @@ import type { InlineComment } from "./hooks/useInlineComment";
 import type { useReviewStatusActions } from "./hooks/useReviewStatusActions";
 import { userLabel } from "./review-display";
 import type { PermissionUser, ReviewPermissions } from "./review-permissions";
+import type { ReviewCommentThread } from "./review-utils";
+
+const noLineThreads: ReviewCommentThread[] = [];
 
 /** The Files tab, wired to the page state it reads and changes. */
 export function ReviewFilesTab({
@@ -71,6 +75,17 @@ export function ReviewFilesTab({
       threadIds.set(key, ids);
     }
     return threadIds;
+  }, [reviewComments]);
+  // Line threads per commit and file, so a file shows those whose line is
+  // not in its diff anymore (a commit rebased before their remapping).
+  const lineThreadsByFile = useMemo(() => {
+    const threads = new Map<string, ReviewCommentThread[]>();
+    for (const thread of commentThreadsFrom(reviewComments)) {
+      if (thread.lineNumber === null) continue;
+      const key = `${thread.commitHash ?? ""}:${thread.filePath ?? ""}`;
+      threads.set(key, [...(threads.get(key) ?? []), thread]);
+    }
+    return threads;
   }, [reviewComments]);
   const activeCommit =
     review.commits.find(
@@ -142,6 +157,9 @@ export function ReviewFilesTab({
       commentThreadsForTarget={threadsForTarget}
       // Comment threads hidden while a file card is collapsed, file-level
       // and line-level alike, so the header badge keeps them visible.
+      fileLineThreads={(commitHash, filePath) =>
+        lineThreadsByFile.get(`${commitHash}:${filePath}`) ?? noLineThreads
+      }
       fileCommentCount={(commitHash, filePath) =>
         fileThreadIds.get(`${commitHash}:${filePath}`)?.size ?? 0
       }

@@ -44,6 +44,10 @@ type FilesTabPanelProps = {
   targetKey: (target: CommentTarget) => string;
   commentThreadsForTarget: (target: CommentTarget) => ReviewCommentThread[];
   fileCommentCount: (commitHash: string, filePath: string) => number;
+  fileLineThreads: (
+    commitHash: string,
+    filePath: string,
+  ) => ReviewCommentThread[];
   toggleInlineComment: (target: CommentTarget) => void;
   renderInlineCommentComposer: () => ReactNode;
   renderInlineCommentThreads: (threads: ReviewCommentThread[]) => ReactNode;
@@ -88,6 +92,7 @@ export function FilesTabPanel({
   targetKey,
   commentThreadsForTarget,
   fileCommentCount,
+  fileLineThreads,
   toggleInlineComment,
   renderInlineCommentComposer,
   renderInlineCommentThreads,
@@ -414,6 +419,7 @@ export function FilesTabPanel({
             }))
           }
           commentCount={fileCommentCount(commit.hash, file.path)}
+          lineThreads={fileLineThreads(commit.hash, file.path)}
           viewed={viewed}
           canMarkViewed={canManageReview(review, currentUser) || isReviewer}
           savingViewed={savingFileViewKeys.includes(viewKey)}

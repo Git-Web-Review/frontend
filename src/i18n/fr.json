@@ -271,6 +271,7 @@
     "selectReview": "Sélectionnez une review.",
     "loadingReview": "Chargement de la review...",
     "loadingDiff": "Chargement du diff...",
+    "commentLineOffDiff": "Ligne {line}, plus dans ce diff",
     "reviewNotFound": "Review introuvable.",
     "backToDashboard": "Retour au dashboard",
     "diffNotAvailable": "Aucun diff disponible pour cette review.",
