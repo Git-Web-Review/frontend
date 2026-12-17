@@ -13,11 +13,13 @@ import type {
   ReviewItem,
 } from "../../../types/api";
 import { errorText } from "../review-display";
-import { notificationMatchesReview } from "../review-utils";
+import { sortedByCreatedAt } from "../comment-threads";
+import { notificationMatchesReview, stringFromPayload } from "../review-utils";
 
 /**
- * The review, its comments and the settings it is displayed with, reloaded
- * when a realtime notification concerns it.
+ * The review, its comments and the settings it is displayed with. A realtime
+ * notification about the review reloads the review, without its patches,
+ * and only the comment thread it is about (every comment on a new version).
  */
 export function useReviewData(
   reviewId: string,
@@ -99,6 +101,24 @@ export function useReviewData(
     );
   };
 
+  /** One thread, after a realtime event about it. */
+  const loadCommentThread = async (commentId: string) => {
+    if (!idToken) {
+      return;
+    }
+
+    const thread = await apiRequest<ReviewComment[]>(
+      `/reviews/${reviewId}/comments?commentId=${commentId}`,
+      idToken,
+    );
+    setReviewComments((current) =>
+      sortedByCreatedAt([
+        ...current.filter((comment) => comment.commentId !== commentId),
+        ...thread,
+      ]),
+    );
+  };
+
   useEffect(() => {
     void loadReview();
     void loadCommitLogLinkRules();
@@ -117,8 +137,15 @@ export function useReviewData(
         return;
       }
 
-      void loadReview();
-      void loadReviewComments();
+      // Only the part of the page the event changed is fetched again.
+      const payload = realtimeEvent.detail.payload as Record<string, unknown>;
+      const commentId = stringFromPayload(payload, "commentId");
+      void refreshReviewSnapshot().catch(reportError);
+      if (realtimeEvent.detail.type === "REVIEW_NEW_VERSION") {
+        void loadReviewComments().catch(reportError);
+      } else if (commentId) {
+        void loadCommentThread(commentId).catch(reportError);
+      }
     };
 
     window.addEventListener(realtimeNotificationEvent, refreshCurrentReview);
