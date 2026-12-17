@@ -14,6 +14,7 @@ import {
 } from "./comment-threads";
 import { useCommentActions } from "./hooks/useCommentActions";
 import { useCommentRenderers } from "./hooks/useCommentRenderers";
+import { useCommitDiffs } from "./hooks/useCommitDiffs";
 import { useDiffNavigation } from "./hooks/useDiffNavigation";
 import { useFileViews } from "./hooks/useFileViews";
 import { useInlineComment } from "./hooks/useInlineComment";
@@ -112,6 +113,7 @@ export function ReviewPage() {
     await data.loadReviewComments();
   });
   const fileViews = useFileViews(data);
+  const commitDiffs = useCommitDiffs(reviewId, data.reportError);
   const diffNavigation = useDiffNavigation({
     review,
     reviewComments,
@@ -291,6 +293,7 @@ export function ReviewPage() {
             permissions={permissions}
             statusActions={statusActions}
             fileViews={fileViews}
+            commitDiffs={commitDiffs}
             diffNavigation={diffNavigation}
             inline={inline}
             renderers={renderers}

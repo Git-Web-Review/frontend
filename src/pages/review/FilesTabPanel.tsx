@@ -53,7 +53,8 @@ type FilesTabPanelProps = {
   savingFileViewKeys: string[];
   toggleFileViewed: (commit: ReviewCommit, filePath: string) => void;
   openDiffLocation: (target: CommentTarget) => void;
-  commitDiffFiles: (commit: ReviewCommit) => DiffFiles;
+  /** `null` while the patches of the commit are loading. */
+  activeCommitFiles: DiffFiles | null;
   renderUserLabel: (user: ReviewUserSummary) => ReactNode;
   commitAckedByMe: (commit: ReviewCommit) => boolean;
   savingCommitAckIds: string[];
@@ -96,7 +97,7 @@ export function FilesTabPanel({
   savingFileViewKeys,
   toggleFileViewed,
   openDiffLocation,
-  commitDiffFiles,
+  activeCommitFiles,
   renderUserLabel,
   commitAckedByMe,
   savingCommitAckIds,
@@ -117,7 +118,6 @@ export function FilesTabPanel({
   // Stable, so the memoized diff lines skip re-rendering.
   const onToggleLineComment = useStableCallback(toggleInlineComment);
   const onOpenLineLocation = useStableCallback(openDiffLocation);
-  const activeCommitFiles = activeCommit ? commitDiffFiles(activeCommit) : [];
 
   const commitChangeKindBadge = (commit: ReviewCommit) =>
     review.version > 1 && commit.changeKind ? (
@@ -356,11 +356,13 @@ export function FilesTabPanel({
                     )}
                   </details>
                 ) : null}
-                <CommitFileList
-                  commitHash={activeCommit.hash}
-                  files={activeCommitFiles}
-                  gitwebUrl={review.gitwebProjectUrl ?? review.gitwebUrl}
-                />
+                {activeCommitFiles ? (
+                  <CommitFileList
+                    commitHash={activeCommit.hash}
+                    files={activeCommitFiles}
+                    gitwebUrl={review.gitwebProjectUrl ?? review.gitwebUrl}
+                  />
+                ) : null}
               </div>
               <CommentSlotsContext.Provider
                 value={{
@@ -381,7 +383,16 @@ export function FilesTabPanel({
     </div>
   );
 
-  function renderGitDiff(commit: ReviewCommit, diffFiles: DiffFiles) {
+  function renderGitDiff(commit: ReviewCommit, diffFiles: DiffFiles | null) {
+    if (!diffFiles) {
+      return (
+        <div className="empty-state border rounded d-flex align-items-center justify-content-center gap-3">
+          <span className="spinner-border spinner-border-sm text-primary" />
+          {t("loadingDiff")}
+        </div>
+      );
+    }
+
     if (diffFiles.length === 0) {
       return (
         <div className="empty-state border rounded">

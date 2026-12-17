@@ -113,15 +113,20 @@ export function useDiffNavigation({
       return;
     }
 
-    const frame = requestAnimationFrame(() => {
+    // The diff of the commit may still be loading: look again on every
+    // frame, for about ten seconds.
+    let frame = 0;
+    let attempts = 0;
+    const scrollToAnchor = () => {
       const element = document.getElementById(pendingDiffAnchor);
-      if (!element) {
-        return;
+      if (element) {
+        highlightElement(element);
+        setPendingDiffAnchor(null);
+      } else if (attempts++ < 600) {
+        frame = requestAnimationFrame(scrollToAnchor);
       }
-
-      highlightElement(element);
-      setPendingDiffAnchor(null);
-    });
+    };
+    frame = requestAnimationFrame(scrollToAnchor);
 
     return () => cancelAnimationFrame(frame);
   }, [pendingDiffAnchor, activeReviewTab, activeCommitId]);

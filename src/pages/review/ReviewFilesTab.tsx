@@ -12,6 +12,7 @@ import {
 } from "./comment-threads";
 import { FilesTabPanel } from "./FilesTabPanel";
 import type { useCommentRenderers } from "./hooks/useCommentRenderers";
+import type { CommitDiffs } from "./hooks/useCommitDiffs";
 import {
   scrollToNextComment,
   type useDiffNavigation,
@@ -19,7 +20,7 @@ import {
 import { fileViewKey, type useFileViews } from "./hooks/useFileViews";
 import type { InlineComment } from "./hooks/useInlineComment";
 import type { useReviewStatusActions } from "./hooks/useReviewStatusActions";
-import { commitDiffFiles, userLabel } from "./review-display";
+import { userLabel } from "./review-display";
 import type { PermissionUser, ReviewPermissions } from "./review-permissions";
 
 /** The Files tab, wired to the page state it reads and changes. */
@@ -31,6 +32,7 @@ export function ReviewFilesTab({
   permissions,
   statusActions,
   fileViews,
+  commitDiffs,
   diffNavigation,
   inline,
   renderers,
@@ -46,6 +48,7 @@ export function ReviewFilesTab({
   permissions: ReviewPermissions;
   statusActions: ReturnType<typeof useReviewStatusActions>;
   fileViews: ReturnType<typeof useFileViews>;
+  commitDiffs: CommitDiffs;
   diffNavigation: ReturnType<typeof useDiffNavigation>;
   inline: InlineComment;
   renderers: ReturnType<typeof useCommentRenderers>;
@@ -75,6 +78,13 @@ export function ReviewFilesTab({
     ) ??
     review.commits[0] ??
     null;
+
+  // The patches of a commit are fetched once it is shown.
+  useEffect(() => {
+    if (activeCommit) {
+      commitDiffs.load(activeCommit);
+    }
+  }, [activeCommit?.id, activeCommit?.hash]);
 
   // Left/right arrows move to the previous/next commit, unless typing.
   const activeCommitId = activeCommit?.id;
@@ -156,7 +166,9 @@ export function ReviewFilesTab({
         void fileViews.toggleFileViewed(commit, filePath)
       }
       openDiffLocation={diffNavigation.openDiffLocation}
-      commitDiffFiles={(commit) => commitDiffFiles(review, commit)}
+      activeCommitFiles={
+        activeCommit ? commitDiffs.filesOf(activeCommit) : []
+      }
       renderUserLabel={userLabel}
       commitAckedByMe={permissions.commitAckedByMe}
       savingCommitAckIds={statusActions.savingCommitAckIds}
