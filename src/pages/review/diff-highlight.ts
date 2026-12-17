@@ -76,7 +76,16 @@ export const normalizeLanguage = (language: string | null | undefined) => {
 export const languageForPath = (path: string) => {
   const extension = path.split(".").pop();
 
-  return extension ? languageByExtension[extension.toLowerCase()] : null;
+  if (!extension) {
+    return null;
+  }
+  const lowered = extension.toLowerCase();
+  // Aliases of the registered languages (ts, tsx, py, sh, h...) too: an
+  // unknown language falls back to highlightAuto, slow on every line.
+  return (
+    languageByExtension[lowered] ??
+    (hljs.getLanguage(lowered) ? lowered : null)
+  );
 };
 
 export const languageFromClassName = (className: string | undefined) => {

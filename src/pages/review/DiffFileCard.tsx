@@ -1,84 +1,16 @@
-import { useMemo, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useSearchParams } from "react-router-dom";
 import { useI18n } from "../../i18n/I18nProvider";
 import type { ReviewCommit, ReviewItem } from "../../types/api";
+import { targetKey } from "./comment-threads";
 import { languageForPath } from "./diff-highlight";
-import { diffLineClass, highlightedCode } from "./diff-line-highlight";
-import { changedRanges } from "./diff-word-highlight";
-import { diffMetaLink, gitwebBlobUrl } from "./gitweb-links";
-import {
-  diffBlobHashes,
-  diffRenderRows,
-  type CommentTarget,
-  type DiffBlobHashes,
-  type ReviewCommentThread,
-} from "./review-utils";
+import { DiffFileLines } from "./DiffFileLines";
+import type { CommentTarget, ReviewCommentThread } from "./review-utils";
 
 type DiffFile = ReviewItem["gitDiff"]["files"][number];
 
-const renderDiffMetaLine = (
-  line: string,
-  gitwebUrl: string,
-  file: DiffFile,
-  hashes: DiffBlobHashes,
-  commitHash: string,
-): ReactNode | null => {
-  const oldUrl = gitwebBlobUrl(gitwebUrl, file.oldPath ?? file.path, hashes.oldHash);
-  const newUrl = gitwebBlobUrl(gitwebUrl, file.path, hashes.newHash, commitHash);
-
-  const gitMatch = line.match(/^diff --git a\/(.+) b\/(.+)$/);
-  if (gitMatch) {
-    return (
-      <>
-        {"diff --git "}
-        {diffMetaLink(oldUrl, `a/${gitMatch[1]}`)}{" "}
-        {diffMetaLink(newUrl, `b/${gitMatch[2]}`)}
-      </>
-    );
-  }
-
-  if (line.startsWith("--- ")) {
-    return diffMetaLink(oldUrl, line, "diff-meta-old");
-  }
-
-  if (line.startsWith("+++ ")) {
-    return diffMetaLink(newUrl, line, "diff-meta-new");
-  }
-
-  return null;
-};
-
-const renderHunkHeaderContent = (
-  line: string,
-  gitwebUrl: string,
-  file: DiffFile,
-  hashes: DiffBlobHashes,
-  commitHash: string,
-): ReactNode => {
-  const match = line.match(/^@@ -(\d+)((?:,\d+)?) \+(\d+)((?:,\d+)?) @@(.*)$/);
-  if (!match) {
-    return line;
-  }
-
-  const [, oldStart, oldCount, newStart, newCount, rest] = match;
-  const oldUrl = gitwebBlobUrl(gitwebUrl, file.oldPath ?? file.path, hashes.oldHash);
-  const newUrl = gitwebBlobUrl(gitwebUrl, file.path, hashes.newHash, commitHash);
-
-  return (
-    <>
-      {"@@ "}
-      {diffMetaLink(
-        oldUrl ? `${oldUrl}#l${oldStart}` : null,
-        `-${oldStart}${oldCount}`,
-      )}{" "}
-      {diffMetaLink(
-        newUrl ? `${newUrl}#l${newStart}` : null,
-        `+${newStart}${newCount}`,
-      )}
-      {" @@"}
-      {rest}
-    </>
-  );
-};
+/** Height of a diff line, to keep room for the lines not rendered yet. */
+const estimatedLineHeightPx = 21;
 
 type DiffFileCardProps = {
   gitwebUrl: string;
@@ -92,7 +24,7 @@ type DiffFileCardProps = {
   savingViewed: boolean;
   onToggleViewed: () => void;
   threadsForTarget: (target: CommentTarget) => ReviewCommentThread[];
-  isComposerOpen: (target: CommentTarget) => boolean;
+  inlineCommentTarget: CommentTarget | null;
   onToggleComment: (target: CommentTarget) => void;
   renderComposer: () => ReactNode;
   renderThreads: (threads: ReviewCommentThread[]) => ReactNode;
@@ -112,7 +44,7 @@ export function DiffFileCard({
   savingViewed,
   onToggleViewed,
   threadsForTarget,
-  isComposerOpen,
+  inlineCommentTarget,
   onToggleComment,
   renderComposer,
   renderThreads,
@@ -120,10 +52,8 @@ export function DiffFileCard({
   onOpenLocation,
 }: DiffFileCardProps) {
   const { t } = useI18n();
-  const rows = useMemo(() => diffRenderRows(file.patch), [file.patch]);
-  const wordRanges = useMemo(() => changedRanges(rows), [rows]);
   const language = languageForPath(file.path);
-  const blobHashes = useMemo(() => diffBlobHashes(file.patch), [file.patch]);
+  const lineCount = useMemo(() => file.patch.split("\n").length, [file.patch]);
   const fileTarget = {
     commitHash: commit.hash,
     filePath: file.path,
@@ -131,7 +61,44 @@ export function DiffFileCard({
     side: "AFTER",
   } satisfies CommentTarget;
   const fileCommentThreads = threadsForTarget(fileTarget);
-  const fileComposerOpen = isComposerOpen(fileTarget);
+  const fileComposerOpen =
+    !!inlineCommentTarget &&
+    targetKey(inlineCommentTarget) === targetKey(fileTarget);
+  const lineComposerKey =
+    inlineCommentTarget?.commitHash === commit.hash &&
+    inlineCommentTarget.filePath === file.path &&
+    inlineCommentTarget.lineNumber !== null
+      ? targetKey(inlineCommentTarget)
+      : null;
+
+  // Lines are rendered once the card nears the screen, so a large review
+  // loads without building every line up front. Files with comments, an
+  // open composer or a `?file=` link are rendered at once, so their anchors
+  // exist for the comment navigation.
+  const [searchParams] = useSearchParams();
+  const [nearScreen, setNearScreen] = useState(false);
+  const placeholderRef = useRef<HTMLDivElement>(null);
+  const renderLines =
+    nearScreen ||
+    commentCount > 0 ||
+    lineComposerKey !== null ||
+    searchParams.get("file") === file.path;
+  useEffect(() => {
+    const placeholder = placeholderRef.current;
+    if (!placeholder) {
+      return;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) {
+          setNearScreen(true);
+        }
+      },
+      { rootMargin: "1500px 0px" },
+    );
+    observer.observe(placeholder);
+    return () => observer.disconnect();
+  }, [expanded, renderLines]);
 
   return (
     <div className="card mb-3" id={anchorId(fileTarget)}>
@@ -206,106 +173,26 @@ export function DiffFileCard({
       </div>
       {fileComposerOpen ? renderComposer() : null}
       {expanded ? renderThreads(fileCommentThreads) : null}
-      {expanded ? (
-        <div className="diff-viewer">
-          {rows.map((row, index) => {
-            if (row.kind === "hunk") {
-              return (
-                <div className="diff-line-block" key={row.key}>
-                  <div className="diff-hunk-header">
-                    {renderHunkHeaderContent(
-                      row.text,
-                      gitwebUrl,
-                      file,
-                      blobHashes,
-                      commit.hash,
-                    )}
-                  </div>
-                </div>
-              );
-            }
-
-            if (row.lineNumber === null) {
-              const metaContent = renderDiffMetaLine(
-                row.text,
-                gitwebUrl,
-                file,
-                blobHashes,
-                commit.hash,
-              );
-              // "\ No newline at end of file" takes the color of the line it marks.
-              const metaKind = row.text.startsWith("\\")
-                ? diffLineClass(rows[index - 1]?.text ?? "")
-                : "diff-line-context";
-              return (
-                <div className="diff-line-block" key={row.key}>
-                  <div className={`diff-line ${metaKind} diff-meta-line`}>
-                    <code
-                      className="diff-line-code hljs"
-                      {...(metaContent
-                        ? {}
-                        : {
-                            dangerouslySetInnerHTML: highlightedCode(
-                              row.text,
-                              language,
-                            ),
-                          })}
-                    >
-                      {metaContent}
-                    </code>
-                  </div>
-                </div>
-              );
-            }
-
-            const lineKind = diffLineClass(row.text);
-            const lineTarget = {
-              commitHash: commit.hash,
-              filePath: file.path,
-              lineNumber: row.lineNumber,
-              side: row.side,
-            } satisfies CommentTarget;
-            const lineCommentThreads = threadsForTarget(lineTarget);
-            const inlineComposerOpen = isComposerOpen(lineTarget);
-
-            return (
-              <div
-                className="diff-line-block"
-                id={anchorId(lineTarget)}
-                key={row.key}
-              >
-                <div className={`diff-line ${lineKind}`}>
-                  <button
-                    className="diff-comment-button"
-                    type="button"
-                    title={t("commentLine")}
-                    onClick={() => onToggleComment(lineTarget)}
-                  >
-                    <i className="bi bi-plus" aria-hidden="true" />
-                  </button>
-                  <button
-                    className="diff-line-number diff-line-number-link"
-                    type="button"
-                    title={t("lineLink")}
-                    onClick={() => onOpenLocation(lineTarget)}
-                  >
-                    {row.lineNumber ?? ""}
-                  </button>
-                  <code
-                    className="diff-line-code hljs"
-                    dangerouslySetInnerHTML={highlightedCode(
-                      row.text,
-                      language,
-                      wordRanges.get(row.key),
-                    )}
-                  />
-                </div>
-                {inlineComposerOpen ? renderComposer() : null}
-                {renderThreads(lineCommentThreads)}
-              </div>
-            );
-          })}
-        </div>
+      {expanded && renderLines ? (
+        <DiffFileLines
+          patch={file.patch}
+          path={file.path}
+          oldPath={file.oldPath}
+          language={language}
+          commitHash={commit.hash}
+          gitwebUrl={gitwebUrl}
+          threadsForTarget={threadsForTarget}
+          composerKey={lineComposerKey}
+          onToggleComment={onToggleComment}
+          onOpenLocation={onOpenLocation}
+        />
+      ) : null}
+      {expanded && !renderLines ? (
+        <div
+          className="diff-viewer"
+          ref={placeholderRef}
+          style={{ height: lineCount * estimatedLineHeightPx }}
+        />
       ) : null}
     </div>
   );

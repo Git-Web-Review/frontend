@@ -12,6 +12,7 @@ import type {
 } from "../../types/api";
 import { CommitFileList } from "./CommitFileList";
 import { DiffFileCard } from "./DiffFileCard";
+import { CommentSlotsContext, useStableCallback } from "./DiffFileLines";
 import { linkedCommitLog } from "./gitweb-links";
 import { ReviewerActionSplit } from "./ReviewerActionSplit";
 import { canManageReview, type PermissionUser } from "./review-permissions";
@@ -113,6 +114,9 @@ export function FilesTabPanel({
   useCloseMenusOnOutsideClick(commitNavOpen, [
     { ref: commitNavRef, close: onCloseCommitNav },
   ]);
+  // Stable, so the memoized diff lines skip re-rendering.
+  const onToggleLineComment = useStableCallback(toggleInlineComment);
+  const onOpenLineLocation = useStableCallback(openDiffLocation);
   const activeCommitFiles = activeCommit ? commitDiffFiles(activeCommit) : [];
 
   const commitChangeKindBadge = (commit: ReviewCommit) =>
@@ -358,7 +362,14 @@ export function FilesTabPanel({
                   gitwebUrl={review.gitwebProjectUrl ?? review.gitwebUrl}
                 />
               </div>
-              {renderGitDiff(activeCommit, activeCommitFiles)}
+              <CommentSlotsContext.Provider
+                value={{
+                  renderComposer: renderInlineCommentComposer,
+                  renderThreads: renderInlineCommentThreads,
+                }}
+              >
+                {renderGitDiff(activeCommit, activeCommitFiles)}
+              </CommentSlotsContext.Provider>
             </>
           ) : null}
         </>
@@ -403,15 +414,12 @@ export function FilesTabPanel({
           savingViewed={savingFileViewKeys.includes(viewKey)}
           onToggleViewed={() => toggleFileViewed(commit, file.path)}
           threadsForTarget={commentThreadsForTarget}
-          isComposerOpen={(target) =>
-            !!inlineCommentTarget &&
-            targetKey(inlineCommentTarget) === targetKey(target)
-          }
-          onToggleComment={toggleInlineComment}
+          inlineCommentTarget={inlineCommentTarget}
+          onToggleComment={onToggleLineComment}
           renderComposer={renderInlineCommentComposer}
           renderThreads={renderInlineCommentThreads}
           anchorId={diffAnchorId}
-          onOpenLocation={openDiffLocation}
+          onOpenLocation={onOpenLineLocation}
         />
       );
     });
