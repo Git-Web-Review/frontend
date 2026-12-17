@@ -3,11 +3,14 @@ import {
   memo,
   useCallback,
   useContext,
+  useEffect,
   useLayoutEffect,
   useMemo,
   useRef,
+  useState,
   type ReactNode,
 } from "react";
+import { useSearchParams } from "react-router-dom";
 import { useI18n } from "../../i18n/I18nProvider";
 import { diffAnchorId, targetKey } from "./comment-threads";
 import { diffLineClass, highlightedCode } from "./diff-line-highlight";
@@ -41,6 +44,48 @@ export function useStableCallback<Args extends unknown[]>(
     ref.current = fn;
   });
   return useCallback((...args: Args) => ref.current(...args), []);
+}
+
+/** Height of a diff line, to keep room for the lines not rendered yet. */
+const estimatedLineHeightPx = 21;
+
+/** Lines per block of a file diff, each block rendered when near the screen. */
+const blockSize = 200;
+
+/**
+ * `children` rendered once the block nears the screen (and kept), an empty
+ * box of `height` until then. `eager` renders it at once.
+ */
+function LazyBlock({
+  eager,
+  height,
+  children,
+}: {
+  eager: boolean;
+  height: number;
+  children: () => ReactNode;
+}) {
+  const [nearScreen, setNearScreen] = useState(false);
+  const placeholderRef = useRef<HTMLDivElement>(null);
+  const shown = eager || nearScreen;
+  useEffect(() => {
+    const placeholder = placeholderRef.current;
+    if (shown || !placeholder) {
+      return;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) {
+          setNearScreen(true);
+        }
+      },
+      { rootMargin: "1500px 0px" },
+    );
+    observer.observe(placeholder);
+    return () => observer.disconnect();
+  }, [shown]);
+
+  return shown ? children() : <div ref={placeholderRef} style={{ height }} />;
 }
 
 type FileLocation = { path: string; oldPath: string | null | undefined };
@@ -227,69 +272,112 @@ export const DiffFileLines = memo(function DiffFileLines({
     [gitwebUrl, path, oldPath, patch, commitHash],
   );
 
+  // A `?file=…&line=…` link, whose block has to exist to scroll to it.
+  const [searchParams] = useSearchParams();
+  const linkedLine =
+    searchParams.get("file") === path ? Number(searchParams.get("line")) : null;
+  const blockStarts = useMemo(
+    () =>
+      Array.from({ length: Math.ceil(rows.length / blockSize) }, (_, block) =>
+        block * blockSize,
+      ),
+    [rows],
+  );
+
+  const lineTargetOf = (row: Extract<DiffRenderRow, { kind: "line" }>) =>
+    ({
+      commitHash,
+      filePath: path,
+      lineNumber: row.lineNumber,
+      side: row.side,
+    }) satisfies CommentTarget;
+
+  // Blocks with comments or the open composer are rendered at once, so the
+  // comment navigation finds their anchors.
+  const eagerBlock = (start: number) =>
+    rows.slice(start, start + blockSize).some(
+      (row) =>
+        row.kind === "line" &&
+        row.lineNumber !== null &&
+        (row.lineNumber === linkedLine ||
+          composerKey === targetKey(lineTargetOf(row)) ||
+          threadsForTarget(lineTargetOf(row)).length > 0),
+    );
+
+  const renderRow = (row: DiffRenderRow, index: number) => {
+    if (row.kind === "hunk") {
+      return (
+        <div className="diff-line-block" key={row.key}>
+          <div className="diff-hunk-header">
+            {renderHunkHeaderContent(row.text, oldUrl, newUrl)}
+          </div>
+        </div>
+      );
+    }
+
+    if (row.lineNumber === null) {
+      const metaContent = renderDiffMetaLine(row.text, oldUrl, newUrl);
+      // "\ No newline at end of file" takes the color of the line it marks.
+      const metaKind = row.text.startsWith("\\")
+        ? diffLineClass(rows[index - 1]?.text ?? "")
+        : "diff-line-context";
+      return (
+        <div className="diff-line-block" key={row.key}>
+          <div className={`diff-line ${metaKind} diff-meta-line`}>
+            <code
+              className="diff-line-code hljs"
+              {...(metaContent
+                ? {}
+                : {
+                    dangerouslySetInnerHTML: highlightedCode(
+                      row.text,
+                      language,
+                    ),
+                  })}
+            >
+              {metaContent}
+            </code>
+          </div>
+        </div>
+      );
+    }
+
+    const lineTarget = lineTargetOf(row);
+    return (
+      <DiffLine
+        key={row.key}
+        row={row}
+        language={language}
+        wordRange={wordRanges.get(row.key)}
+        commitHash={commitHash}
+        filePath={path}
+        threads={threadsForTarget(lineTarget)}
+        composerOpen={composerKey === targetKey(lineTarget)}
+        commentLineLabel={t("commentLine")}
+        lineLinkLabel={t("lineLink")}
+        onToggleComment={onToggleComment}
+        onOpenLocation={onOpenLocation}
+      />
+    );
+  };
+
   return (
     <div className="diff-viewer">
-      {rows.map((row, index) => {
-        if (row.kind === "hunk") {
-          return (
-            <div className="diff-line-block" key={row.key}>
-              <div className="diff-hunk-header">
-                {renderHunkHeaderContent(row.text, oldUrl, newUrl)}
-              </div>
-            </div>
-          );
-        }
-
-        if (row.lineNumber === null) {
-          const metaContent = renderDiffMetaLine(row.text, oldUrl, newUrl);
-          // "\ No newline at end of file" takes the color of the line it marks.
-          const metaKind = row.text.startsWith("\\")
-            ? diffLineClass(rows[index - 1]?.text ?? "")
-            : "diff-line-context";
-          return (
-            <div className="diff-line-block" key={row.key}>
-              <div className={`diff-line ${metaKind} diff-meta-line`}>
-                <code
-                  className="diff-line-code hljs"
-                  {...(metaContent
-                    ? {}
-                    : {
-                        dangerouslySetInnerHTML: highlightedCode(
-                          row.text,
-                          language,
-                        ),
-                      })}
-                >
-                  {metaContent}
-                </code>
-              </div>
-            </div>
-          );
-        }
-
-        const lineTarget = {
-          commitHash,
-          filePath: path,
-          lineNumber: row.lineNumber,
-          side: row.side,
-        } satisfies CommentTarget;
-        return (
-          <DiffLine
-            key={row.key}
-            row={row}
-            language={language}
-            wordRange={wordRanges.get(row.key)}
-            commitHash={commitHash}
-            filePath={path}
-            threads={threadsForTarget(lineTarget)}
-            composerOpen={composerKey === targetKey(lineTarget)}
-            commentLineLabel={t("commentLine")}
-            lineLinkLabel={t("lineLink")}
-            onToggleComment={onToggleComment}
-            onOpenLocation={onOpenLocation}
-          />
-        );
-      })}
+      {blockStarts.map((start) => (
+        <LazyBlock
+          key={start}
+          eager={eagerBlock(start)}
+          height={
+            Math.min(blockSize, rows.length - start) * estimatedLineHeightPx
+          }
+        >
+          {() =>
+            rows
+              .slice(start, start + blockSize)
+              .map((row, offset) => renderRow(row, start + offset))
+          }
+        </LazyBlock>
+      ))}
     </div>
   );
 });

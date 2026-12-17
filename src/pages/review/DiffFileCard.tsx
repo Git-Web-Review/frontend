@@ -1,5 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { useSearchParams } from "react-router-dom";
+import type { ReactNode } from "react";
 import { useI18n } from "../../i18n/I18nProvider";
 import type { ReviewCommit, ReviewItem } from "../../types/api";
 import { targetKey } from "./comment-threads";
@@ -8,9 +7,6 @@ import { DiffFileLines } from "./DiffFileLines";
 import type { CommentTarget, ReviewCommentThread } from "./review-utils";
 
 type DiffFile = ReviewItem["gitDiff"]["files"][number];
-
-/** Height of a diff line, to keep room for the lines not rendered yet. */
-const estimatedLineHeightPx = 21;
 
 type DiffFileCardProps = {
   gitwebUrl: string;
@@ -53,7 +49,6 @@ export function DiffFileCard({
 }: DiffFileCardProps) {
   const { t } = useI18n();
   const language = languageForPath(file.path);
-  const lineCount = useMemo(() => file.patch.split("\n").length, [file.patch]);
   const fileTarget = {
     commitHash: commit.hash,
     filePath: file.path,
@@ -70,35 +65,6 @@ export function DiffFileCard({
     inlineCommentTarget.lineNumber !== null
       ? targetKey(inlineCommentTarget)
       : null;
-
-  // Lines are rendered once the card nears the screen, so a large review
-  // loads without building every line up front. Files with comments, an
-  // open composer or a `?file=` link are rendered at once, so their anchors
-  // exist for the comment navigation.
-  const [searchParams] = useSearchParams();
-  const [nearScreen, setNearScreen] = useState(false);
-  const placeholderRef = useRef<HTMLDivElement>(null);
-  const renderLines =
-    nearScreen ||
-    commentCount > 0 ||
-    lineComposerKey !== null ||
-    searchParams.get("file") === file.path;
-  useEffect(() => {
-    const placeholder = placeholderRef.current;
-    if (!placeholder) {
-      return;
-    }
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry?.isIntersecting) {
-          setNearScreen(true);
-        }
-      },
-      { rootMargin: "1500px 0px" },
-    );
-    observer.observe(placeholder);
-    return () => observer.disconnect();
-  }, [expanded, renderLines]);
 
   return (
     <div className="card mb-3" id={anchorId(fileTarget)}>
@@ -173,7 +139,7 @@ export function DiffFileCard({
       </div>
       {fileComposerOpen ? renderComposer() : null}
       {expanded ? renderThreads(fileCommentThreads) : null}
-      {expanded && renderLines ? (
+      {expanded ? (
         <DiffFileLines
           patch={file.patch}
           path={file.path}
@@ -185,13 +151,6 @@ export function DiffFileCard({
           composerKey={lineComposerKey}
           onToggleComment={onToggleComment}
           onOpenLocation={onOpenLocation}
-        />
-      ) : null}
-      {expanded && !renderLines ? (
-        <div
-          className="diff-viewer"
-          ref={placeholderRef}
-          style={{ height: lineCount * estimatedLineHeightPx }}
         />
       ) : null}
     </div>

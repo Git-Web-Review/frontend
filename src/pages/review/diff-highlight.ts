@@ -81,7 +81,7 @@ export const languageForPath = (path: string) => {
   }
   const lowered = extension.toLowerCase();
   // Aliases of the registered languages (ts, tsx, py, sh, h...) too: an
-  // unknown language falls back to highlightAuto, slow on every line.
+  // unknown language is shown without highlighting.
   return (
     languageByExtension[lowered] ??
     (hljs.getLanguage(lowered) ? lowered : null)
