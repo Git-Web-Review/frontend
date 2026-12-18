@@ -486,3 +486,20 @@ export type ReviewDashboard = {
   /** Reviews of each owned project that are not in the personal lists. */
   projects: ReviewDashboardProjectPage[];
 };
+
+export type SnapshotSummary = {
+  id: string;
+  title: string;
+  gitwebUrl: string | null;
+  sourceProject: string | null;
+  sourceBranch: string | null;
+  owner: ReviewUserSummary;
+  createdAt: string;
+  /** Pushed back a week each time someone opens it. */
+  expiresAt: string;
+};
+
+export type Snapshot = SnapshotSummary & {
+  /** `git log -p` style text, read with `parseSnapshot`. */
+  content: string;
+};

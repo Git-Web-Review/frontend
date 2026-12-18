@@ -7,7 +7,8 @@ import { DashboardPage } from "./pages/dashboard/DashboardPage";
 import { LoginPage } from "./pages/LoginPage";
 import { ReviewPage } from "./pages/review/ReviewPage";
 import { SettingsPage } from "./pages/SettingsPage";
-import { SnapshotPage } from "./pages/snapshot/SnapshotPage";
+import { SnapshotsPage } from "./pages/snapshot/SnapshotsPage";
+import { SnapshotViewPage } from "./pages/snapshot/SnapshotViewPage";
 
 function ReviewIndexPage() {
   const { t } = useI18n();
@@ -55,7 +56,8 @@ export function App() {
         <Route path="/dashboard" element={<DashboardPage />} />
         <Route path="/review" element={<ReviewIndexPage />} />
         <Route path="/review/:reviewId" element={<ReviewRoute />} />
-        <Route path="/snapshot" element={<SnapshotPage />} />
+        <Route path="/snapshot" element={<SnapshotsPage />} />
+        <Route path="/snapshot/:snapshotId" element={<SnapshotViewPage />} />
         <Route path="/settings" element={<SettingsPage />} />
         <Route path="/admin" element={<AdminPage />} />
         <Route path="*" element={<Navigate to="/dashboard" replace />} />

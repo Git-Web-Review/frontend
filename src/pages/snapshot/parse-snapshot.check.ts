@@ -1,7 +1,7 @@
 /// <reference types="node" />
 // Run: node src/pages/snapshot/parse-snapshot.check.ts
 import assert from "node:assert/strict";
-import { parseSnapshot } from "./parse-snapshot.ts";
+import { parseSnapshot, snapshotTitle } from "./parse-snapshot.ts";
 
 const gitShow = `commit ${"a".repeat(40)}
 Author: A <a@x>
@@ -40,6 +40,10 @@ new file mode 100644
 
 const [show, mail] = parseSnapshot(gitShow + formatPatch);
 assert.match(show!.header, /fix: thing/);
+assert.equal(show!.subject, "fix: thing");
+assert.equal(show!.hash, "a".repeat(40));
+assert.equal(mail!.subject, "add file");
+assert.equal(snapshotTitle([show!, mail!]), "fix: thing (+1)");
 assert.deepEqual(
   show!.files.map((f) => [f.path, f.oldPath, f.status, f.additions, f.deletions]),
   [
@@ -57,4 +61,6 @@ const [plain] = parseSnapshot(
 );
 assert.equal(plain!.header, "");
 assert.deepEqual(plain!.files.map((f) => f.path), ["p.c", "q"]);
+assert.equal(plain!.subject, null);
+assert.equal(snapshotTitle([plain!]), "p.c (+1)");
 console.log("parse-snapshot: ok");

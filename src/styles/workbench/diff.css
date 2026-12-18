@@ -151,9 +151,3 @@
 .snapshot-view .diff-line-number-link {
   pointer-events: none;
 }
-
-.snapshot-header {
-  margin: 0;
-  font-family: var(--font-mono);
-  white-space: pre-wrap;
-}

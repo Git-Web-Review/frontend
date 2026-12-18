@@ -3,6 +3,8 @@ import type { ReviewDiffFile } from "../../types/api";
 /** One commit of a snapshot: what precedes its diff, then its files. */
 export type SnapshotCommit = {
   hash: string | null;
+  /** The first line of its message, `null` for a bare diff. */
+  subject: string | null;
   header: string;
   files: ReviewDiffFile[];
 };
@@ -66,20 +68,32 @@ const parseFile = (patch: string): ReviewDiffFile => {
   };
 };
 
+/**
+ * The first line of a commit message: a mail's `Subject:` without its
+ * `[PATCH]` tag, else the first indented line `git show` prints.
+ */
+const subjectOf = (header: string) =>
+  header.match(/^Subject: (?:\[[^\]]*\] *)?(.+)$/m)?.[1]?.trim() ??
+  header.match(/^ {4}(\S.*)$/m)?.[1]?.trim() ??
+  null;
+
 const parseCommit = (text: string): SnapshotCommit => {
   const hash = text.match(/^(?:commit|From) ([0-9a-f]{7,40})\b/)?.[1] ?? null;
   const start = text.search(diffStart);
   if (start === -1) {
-    return { hash, header: text.trim(), files: [] };
+    const header = text.trim();
+    return { hash, subject: subjectOf(header), header, files: [] };
   }
 
   const diff = text.slice(start).replace(mailSignature, "\n");
   const fileStart = /^diff --git /m.test(diff)
     ? /^(?=diff --git )/m
     : /^(?=--- .*\n\+\+\+ )/m;
+  const header = text.slice(0, start).trim();
   return {
     hash,
-    header: text.slice(0, start).trim(),
+    subject: subjectOf(header),
+    header,
     files: diff
       .split(fileStart)
       .map((section) => section.trimEnd())
@@ -98,3 +112,15 @@ export const parseSnapshot = (text: string): SnapshotCommit[] =>
     .split(commitStart)
     .filter((chunk) => chunk.trim())
     .map(parseCommit);
+
+/** What a snapshot is called: its commit, its first commit, or its files. */
+export const snapshotTitle = (commits: SnapshotCommit[]) => {
+  const subject = commits.find((commit) => commit.subject)?.subject;
+  if (subject) {
+    return commits.length > 1 ? `${subject} (+${commits.length - 1})` : subject;
+  }
+  const paths = commits.flatMap((commit) => commit.files.map((f) => f.path));
+  return paths.length > 1
+    ? `${paths[0]} (+${paths.length - 1})`
+    : (paths[0] ?? "Patch");
+};
