@@ -233,7 +233,7 @@
     "snippetInput": "Lien git-web, commit ou patch",
     "snippetPlaceholder": "https://git-web/…?p=projet.git;a=commit;h=…\n\nou la sortie de git show, git log -p, git format-patch ou git diff",
     "snippetInputHint": "Collez un lien git-web (commit ou branche), ou la sortie de git show, git log -p, git format-patch ou git diff.",
-    "snippetDetectedLink": "Lien git-web : ses commits sont lus à la création du snippet.",
+    "snippetDetectedLink": "Lien git-web : son commit, ou le dernier commit de sa branche, est lu à la création du snippet.",
     "snippetDetectedCommits": "{commits} commit(s), {files} fichier(s) reconnus.",
     "snippetDetectedFiles": "Diff de {files} fichier(s) reconnu.",
     "snippetNoDiff": "Aucun diff reconnu dans ce texte.",
