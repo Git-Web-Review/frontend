@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { SkeletonCard } from "../../components/Skeleton";
 import { ApiClientError, apiRequest } from "../../api/client";
 import { useAuth } from "../../auth/AuthProvider";
 import { DateTimeText } from "../../components/DateTimeText";
@@ -9,6 +8,7 @@ import type { CommitLogLinkRule, Snippet } from "../../types/api";
 import { snippetFileLink } from "./snippet-links";
 import { errorText, userLabel } from "../review/review-display";
 import { parseSnippet } from "./parse-snippet";
+import { SnippetViewSkeleton } from "./SnippetViewSkeleton";
 import { SnippetCommits } from "./SnippetCommits";
 import { useSnippetActions } from "./useSnippetActions";
 import { useSnippetComments } from "./useSnippetComments";
@@ -86,7 +86,7 @@ export function SnippetViewPage() {
   }
 
   if (!snippet) {
-    return <SkeletonCard label={t("loadingSnippet")} />;
+    return <SnippetViewSkeleton />;
   }
 
   const files = commits.flatMap((commit) => commit.files);

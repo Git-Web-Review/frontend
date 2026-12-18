@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { SkeletonLines } from "../../../components/Skeleton";
+import { SkeletonTableRows } from "../../../components/Skeleton";
 import { ApiClientError, apiRequest } from "../../../api/client";
 import { useAuth } from "../../../auth/AuthProvider";
 import { RefreshButton } from "../../../components/RefreshButton";
@@ -140,7 +140,7 @@ export function AdminsTab() {
           {errorMessage ? (
             <div className="alert alert-danger m-3">{errorMessage}</div>
           ) : null}
-          {admins.length ? (
+          {admins.length || loading ? (
             <div className="table-responsive">
               <table className="table table-hover align-middle mb-0">
                 <thead>
@@ -151,6 +151,9 @@ export function AdminsTab() {
                   </tr>
                 </thead>
                 <tbody>
+                  {admins.length ? null : (
+                    <SkeletonTableRows columns={3} label={t("loadingAdmins")} />
+                  )}
                   {admins.map((admin) => (
                     <tr key={admin.email}>
                       <td className="fw-semibold text-break">{admin.email}</td>
@@ -178,13 +181,7 @@ export function AdminsTab() {
               </table>
             </div>
           ) : (
-            <div className="empty-state">
-              {loading ? (
-                <SkeletonLines label={t("loadingAdmins")} />
-              ) : (
-                t("noAdmins")
-              )}
-            </div>
+            <div className="empty-state">{t("noAdmins")}</div>
           )}
         </div>
       </div>

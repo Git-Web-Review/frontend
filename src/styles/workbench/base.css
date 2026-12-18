@@ -175,3 +175,21 @@ table th {
   border-radius: 999px;
   vertical-align: middle;
 }
+
+.skeleton-btn {
+  display: inline-block;
+  height: 31px;
+  border-radius: var(--radius-md, 6px);
+}
+
+.skeleton-avatar {
+  flex: 0 0 auto;
+  height: 24px;
+  border-radius: 50%;
+}
+
+.skeleton-inline {
+  display: inline-block;
+  height: 0.75rem;
+  vertical-align: middle;
+}

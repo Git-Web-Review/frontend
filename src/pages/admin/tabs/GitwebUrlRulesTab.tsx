@@ -1,4 +1,4 @@
-import { SkeletonLines } from "../../../components/Skeleton";
+import { SkeletonTableRows } from "../../../components/Skeleton";
 import { useAuth } from "../../../auth/AuthProvider";
 import { RefreshButton } from "../../../components/RefreshButton";
 import { useI18n } from "../../../i18n/I18nProvider";
@@ -31,7 +31,7 @@ export function GitwebUrlRulesTab() {
           </p>
           <NewGitwebUrlRuleForm rules={rules} />
 
-          {rules.rules.length ? (
+          {rules.rules.length || rules.loading ? (
             <div className="table-responsive">
               <table className="table table-hover align-middle mb-0">
                 <thead>
@@ -47,6 +47,12 @@ export function GitwebUrlRulesTab() {
                   </tr>
                 </thead>
                 <tbody>
+                  {rules.rules.length ? null : (
+                    <SkeletonTableRows
+                      columns={8}
+                      label={t("loadingGitwebUrlRules")}
+                    />
+                  )}
                   {rules.rules.map((rule) => (
                     <GitwebUrlRuleRow key={rule.id} rule={rule} rules={rules} />
                   ))}
@@ -55,11 +61,7 @@ export function GitwebUrlRulesTab() {
             </div>
           ) : (
             <div className="empty-state border rounded">
-              {rules.loading ? (
-                <SkeletonLines label={t("loadingGitwebUrlRules")} />
-              ) : (
-                t("noGitwebUrlRules")
-              )}
+              {t("noGitwebUrlRules")}
             </div>
           )}
         </div>

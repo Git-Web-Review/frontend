@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { SkeletonLines } from "../../../components/Skeleton";
+import { SkeletonTableRows } from "../../../components/Skeleton";
 import { ApiClientError, apiRequest } from "../../../api/client";
 import { useAuth } from "../../../auth/AuthProvider";
 import { RefreshButton } from "../../../components/RefreshButton";
@@ -158,7 +158,7 @@ export function UsersTab({ reloadKey, onEditUser }: UsersTabProps) {
           {errorMessage ? (
             <div className="alert alert-danger m-3">{errorMessage}</div>
           ) : null}
-          {visibleUsers.length ? (
+          {visibleUsers.length || loadingUsers ? (
             <div className="table-responsive">
               <table className="table table-hover align-middle mb-0">
                 <thead>
@@ -175,6 +175,9 @@ export function UsersTab({ reloadKey, onEditUser }: UsersTabProps) {
                   </tr>
                 </thead>
                 <tbody>
+                  {visibleUsers.length ? null : (
+                    <SkeletonTableRows columns={9} label={t("loadingUsers")} />
+                  )}
                   {visibleUsers.map((user) => (
                     <tr key={user.id}>
                       <td className="fw-semibold text-break">
@@ -263,13 +266,7 @@ export function UsersTab({ reloadKey, onEditUser }: UsersTabProps) {
             </div>
           ) : (
             <div className="empty-state">
-              {loadingUsers ? (
-                <SkeletonLines label={t("loadingUsers")} />
-              ) : users.length ? (
-                t("noUserSearchResults")
-              ) : (
-                t("noUsers")
-              )}
+              {users.length ? t("noUserSearchResults") : t("noUsers")}
             </div>
           )}
         </div>

@@ -1,4 +1,4 @@
-import { SkeletonLines } from "../../../components/Skeleton";
+import { SkeletonTableRows } from "../../../components/Skeleton";
 import { useAuth } from "../../../auth/AuthProvider";
 import { RefreshButton } from "../../../components/RefreshButton";
 import { useI18n } from "../../../i18n/I18nProvider";
@@ -37,7 +37,7 @@ export function ServiceAccountsTab() {
               {accounts.errorMessage}
             </div>
           ) : null}
-          {accounts.accounts.length ? (
+          {accounts.accounts.length || accounts.loading ? (
             <div className="table-responsive">
               <table className="table table-hover align-middle mb-0">
                 <thead>
@@ -51,6 +51,12 @@ export function ServiceAccountsTab() {
                   </tr>
                 </thead>
                 <tbody>
+                  {accounts.accounts.length ? null : (
+                    <SkeletonTableRows
+                      columns={6}
+                      label={t("loadingServiceAccounts")}
+                    />
+                  )}
                   {accounts.accounts.map((account) => (
                     <ServiceAccountRow
                       key={account.id}
@@ -62,13 +68,7 @@ export function ServiceAccountsTab() {
               </table>
             </div>
           ) : (
-            <div className="empty-state">
-              {accounts.loading ? (
-                <SkeletonLines label={t("loadingServiceAccounts")} />
-              ) : (
-                t("noServiceAccounts")
-              )}
-            </div>
+            <div className="empty-state">{t("noServiceAccounts")}</div>
           )}
         </div>
       </div>

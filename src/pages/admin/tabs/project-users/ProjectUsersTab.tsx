@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { SkeletonLines } from "../../../../components/Skeleton";
+import { SkeletonTableRows } from "../../../../components/Skeleton";
 import { ApiClientError, apiRequest } from "../../../../api/client";
 import { useAuth } from "../../../../auth/AuthProvider";
 import { RefreshButton } from "../../../../components/RefreshButton";
@@ -229,7 +229,7 @@ export function ProjectUsersTab({
             </div>
           </div>
 
-          {projectGroups.length ? (
+          {projectGroups.length || loading ? (
             <div className="table-responsive">
               <table className="table table-hover align-middle mb-0">
                 <thead>
@@ -240,6 +240,9 @@ export function ProjectUsersTab({
                   </tr>
                 </thead>
                 <tbody>
+                  {projectGroups.length ? null : (
+                    <SkeletonTableRows columns={3} label={t(labels.loading)} />
+                  )}
                   {projectGroups.map((group) => (
                     <tr key={group.project}>
                       <td className="fw-semibold text-break">
@@ -305,13 +308,7 @@ export function ProjectUsersTab({
               </table>
             </div>
           ) : (
-            <div className="empty-state border rounded">
-              {loading ? (
-                <SkeletonLines label={t(labels.loading)} />
-              ) : (
-                t(labels.empty)
-              )}
-            </div>
+            <div className="empty-state border rounded">{t(labels.empty)}</div>
           )}
         </div>
       </div>

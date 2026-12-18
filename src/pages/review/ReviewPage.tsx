@@ -1,8 +1,8 @@
 import { useMemo, useRef, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { SkeletonCard } from "../../components/Skeleton";
 import { useAuth } from "../../auth/AuthProvider";
 import { useI18n } from "../../i18n/I18nProvider";
+import { ReviewPageSkeleton } from "./ReviewPageSkeleton";
 import { CommentsTabPanel } from "./CommentsTabPanel";
 import { clearCommentDrafts, readCommentDrafts } from "./comment-drafts";
 import {
@@ -159,7 +159,7 @@ export function ReviewPage() {
   );
 
   if (!review && loadingReview) {
-    return <SkeletonCard label={t("loadingReview")} />;
+    return <ReviewPageSkeleton />;
   }
 
   if (!review) {

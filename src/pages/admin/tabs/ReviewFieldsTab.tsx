@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { SkeletonLines } from "../../../components/Skeleton";
+import { SkeletonTableRows } from "../../../components/Skeleton";
 import { ApiClientError, apiRequest } from "../../../api/client";
 import { useAuth } from "../../../auth/AuthProvider";
 import { RefreshButton } from "../../../components/RefreshButton";
@@ -255,7 +255,7 @@ export function ReviewFieldsTab() {
             </div>
           </div>
 
-          {reviewFields.length ? (
+          {reviewFields.length || loadingReviewFields ? (
             <div className="table-responsive">
               <table className="table table-hover align-middle mb-0">
                 <thead>
@@ -266,6 +266,12 @@ export function ReviewFieldsTab() {
                   </tr>
                 </thead>
                 <tbody>
+                  {reviewFields.length ? null : (
+                    <SkeletonTableRows
+                      columns={3}
+                      label={t("loadingReviewFields")}
+                    />
+                  )}
                   {reviewFields.map((field) => {
                     const draft = reviewFieldDrafts[field.id];
                     const hasFieldChanges = reviewFieldDraftChanged(
@@ -346,11 +352,7 @@ export function ReviewFieldsTab() {
             </div>
           ) : (
             <div className="empty-state border rounded">
-              {loadingReviewFields ? (
-                <SkeletonLines label={t("loadingReviewFields")} />
-              ) : (
-                t("noReviewFields")
-              )}
+              {t("noReviewFields")}
             </div>
           )}
         </div>

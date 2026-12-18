@@ -1,4 +1,4 @@
-import { SkeletonLines } from "../../../components/Skeleton";
+import { SkeletonTableRows } from "../../../components/Skeleton";
 import { useAuth } from "../../../auth/AuthProvider";
 import { RefreshButton } from "../../../components/RefreshButton";
 import { useI18n } from "../../../i18n/I18nProvider";
@@ -30,7 +30,7 @@ export function LinkRulesTab({ kind }: { kind: keyof typeof LINK_RULE_KINDS }) {
           <p className="text-secondary small mb-3">{t(variablesKey)}</p>
           <NewLinkRuleForm rules={rules} />
 
-          {rules.rules.length ? (
+          {rules.rules.length || rules.loading ? (
             <div className="table-responsive">
               <table className="table table-hover align-middle mb-0">
                 <thead>
@@ -43,6 +43,12 @@ export function LinkRulesTab({ kind }: { kind: keyof typeof LINK_RULE_KINDS }) {
                   </tr>
                 </thead>
                 <tbody>
+                  {rules.rules.length ? null : (
+                    <SkeletonTableRows
+                      columns={5}
+                      label={t("loadingLinkRules")}
+                    />
+                  )}
                   {rules.rules.map((rule) => (
                     <LinkRuleRow key={rule.id} rule={rule} rules={rules} />
                   ))}
@@ -50,13 +56,7 @@ export function LinkRulesTab({ kind }: { kind: keyof typeof LINK_RULE_KINDS }) {
               </table>
             </div>
           ) : (
-            <div className="empty-state border rounded">
-              {rules.loading ? (
-                <SkeletonLines label={t("loadingLinkRules")} />
-              ) : (
-                t("noLinkRules")
-              )}
-            </div>
+            <div className="empty-state border rounded">{t("noLinkRules")}</div>
           )}
         </div>
       </div>
