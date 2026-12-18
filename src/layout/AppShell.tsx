@@ -20,10 +20,10 @@ const viewFromPath = (pathname: string): AppView =>
     : pathname.startsWith("/snippet")
       ? "snippet"
       : pathname.startsWith("/settings")
-      ? "settings"
-      : pathname.startsWith("/admin")
-        ? "admin"
-        : "dashboard";
+        ? "settings"
+        : pathname.startsWith("/admin")
+          ? "admin"
+          : "dashboard";
 
 const viewKickerKeys = {
   dashboard: "kickerReviews",
@@ -62,7 +62,7 @@ function useHeaderHeightVar(ref: RefObject<HTMLElement | null>) {
 }
 
 export function AppShell({ children }: AppShellProps) {
-  const { appName, logoSrc } = useBranding();
+  const { appName, logoSrc, loaded, logoLoading } = useBranding();
   const { t } = useI18n();
   const location = useLocation();
   const notificationsRef = useRef<HTMLLIElement | null>(null);
@@ -86,8 +86,20 @@ export function AppShell({ children }: AppShellProps) {
           <NavLink className="app-brand" to="/dashboard">
             {logoSrc ? (
               <img alt="" className="app-brand-logo" src={logoSrc} />
+            ) : !loaded || logoLoading ? (
+              <span
+                aria-hidden="true"
+                className="skeleton app-brand-logo-skeleton"
+              />
             ) : null}
-            <span className="app-brand-name">{appName || t("appName")}</span>
+            {loaded ? (
+              <span className="app-brand-name">{appName || t("appName")}</span>
+            ) : (
+              <span
+                aria-hidden="true"
+                className="skeleton app-brand-name-skeleton"
+              />
+            )}
           </NavLink>
           <div className="app-header-end">
             <ul className="navbar-nav align-items-center">

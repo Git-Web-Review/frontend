@@ -15,6 +15,10 @@ type BrandingContextValue = {
   appName: string | null;
   /** Object URL of the uploaded logo, empty when there is none. */
   logoSrc: string;
+  /** False until the branding first answers: name and logo are unknown. */
+  loaded: boolean;
+  /** True while the uploaded logo is being fetched. */
+  logoLoading: boolean;
   reloadBranding: () => Promise<void>;
 };
 
@@ -29,6 +33,9 @@ export function BrandingProvider({ children }: { children: ReactNode }) {
   const { idToken } = useAuth();
   const [branding, setBranding] = useState<Branding | null>(null);
   const [logoSrc, setLogoSrc] = useState("");
+  const [loaded, setLoaded] = useState(false);
+  // The logo version whose fetch failed: not loading any more, none to show.
+  const [failedLogo, setFailedLogo] = useState("");
 
   const reloadBranding = useCallback(async () => {
     if (!idToken) {
@@ -41,6 +48,7 @@ export function BrandingProvider({ children }: { children: ReactNode }) {
     } catch {
       setBranding(null);
     }
+    setLoaded(true);
   }, [idToken]);
 
   useEffect(() => {
@@ -72,6 +80,7 @@ export function BrandingProvider({ children }: { children: ReactNode }) {
       } catch {
         if (!cancelled) {
           setLogoSrc("");
+          setFailedLogo(logoUpdatedAt);
         }
       }
     };
@@ -91,6 +100,9 @@ export function BrandingProvider({ children }: { children: ReactNode }) {
       value={{
         appName: branding?.appName ?? null,
         logoSrc,
+        loaded,
+        logoLoading:
+          !!logoUpdatedAt && !logoSrc && failedLogo !== logoUpdatedAt,
         reloadBranding,
       }}
     >

@@ -68,6 +68,18 @@
   object-fit: contain;
 }
 
+/* Placeholders while the branding loads, sized like a logo and a name. */
+.app-brand-logo-skeleton {
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+}
+
+.app-brand-name-skeleton {
+  width: 120px;
+  height: 1rem;
+}
+
 .app-brand-name {
   min-width: 0;
   overflow: hidden;
