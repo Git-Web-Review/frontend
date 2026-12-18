@@ -101,11 +101,7 @@ function NotificationEntry({
     }
     if (reviewPayload) {
       onOpened();
-      navigate(
-        reviewPayload.commentNumber === null
-          ? `/review/${reviewPayload.reviewId}`
-          : `/review/${reviewPayload.reviewId}?comment=${reviewPayload.commentNumber}`,
-      );
+      navigate(reviewPayload.path);
     }
   };
 

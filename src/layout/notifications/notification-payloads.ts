@@ -46,16 +46,21 @@ export const reviewNotificationPayload = (
   }
 
   const payload = notification.payload as Record<string, unknown>;
+  // A snippet comment carries the same fields, with a `snippetId`.
   const reviewId = stringOrNull(payload.reviewId);
-  if (!reviewId) {
+  const snippetId = stringOrNull(payload.snippetId);
+  if (!reviewId && !snippetId) {
     return null;
   }
+  const commentNumber = Number.isInteger(payload.commentNumber)
+    ? (payload.commentNumber as number)
+    : null;
 
   return {
     reviewId,
-    commentNumber: Number.isInteger(payload.commentNumber)
-      ? (payload.commentNumber as number)
-      : null,
+    path: reviewId
+      ? `/review/${reviewId}${commentNumber === null ? "" : `?comment=${commentNumber}`}`
+      : `/snippet/${snippetId}`,
     title:
       typeof payload.title === "string" && payload.title
         ? payload.title

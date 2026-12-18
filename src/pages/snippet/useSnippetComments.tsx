@@ -1,6 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
 import { apiRequest } from "../../api/client";
 import { useAuth } from "../../auth/AuthProvider";
+import {
+  realtimeNotificationEvent,
+  type RealtimeNotificationEvent,
+} from "../../realtime/events";
 import { useI18n } from "../../i18n/I18nProvider";
 import { useConfirm } from "../../layout/ConfirmProvider";
 import { useToast } from "../../layout/ToastProvider";
@@ -44,6 +48,19 @@ export function useSnippetComments(snippetId: string, ownerId: string) {
 
   useEffect(() => {
     reload().catch((error: unknown) => showToast(errorText(error, t), "danger"));
+  }, [idToken, snippetId]);
+
+  // Someone else changed a thread: their change shows without a refresh.
+  useEffect(() => {
+    const onEvent = (event: Event) => {
+      const payload = (event as CustomEvent<RealtimeNotificationEvent>).detail
+        ?.payload as { snippetId?: unknown } | undefined;
+      if (payload?.snippetId === snippetId) {
+        void reload().catch(() => undefined);
+      }
+    };
+    window.addEventListener(realtimeNotificationEvent, onEvent);
+    return () => window.removeEventListener(realtimeNotificationEvent, onEvent);
   }, [idToken, snippetId]);
 
   /** Runs a change under a saving flag, then reloads the threads. */
