@@ -24,8 +24,9 @@ const TABS = [
 
 /**
  * The review page while it loads, with the markup of ReviewHeader and of
- * the active tab: same elements, bars in place of the data. The tabs
- * already switch, so the chosen tab's skeleton shows.
+ * the active tab: same elements, bars in place of the data. It draws what
+ * a reviewer sees, the most common reader. The tabs already switch, so the
+ * chosen tab's skeleton shows.
  */
 export function ReviewPageSkeleton({
   activeTab,
@@ -44,15 +45,21 @@ export function ReviewPageSkeleton({
             className="btn btn-outline-primary d-inline-flex align-items-center"
             text={<i className="bi bi-box-arrow-up-right" />}
           />
-          <SkeletonBox
-            className="btn btn-outline-secondary d-inline-flex align-items-center gap-2"
-            text={
-              <>
-                <i className="bi bi-arrow-repeat" />
-                {t("syncReview")}
-              </>
-            }
-          />
+          <div className="btn-group review-action-group flex-shrink-0">
+            <SkeletonBox
+              className="btn btn-success d-inline-flex align-items-center gap-2"
+              text={
+                <>
+                  <i className="bi bi-check2-all" />
+                  {t("ackReview")}
+                </>
+              }
+            />
+            <SkeletonBox
+              className="btn btn-success dropdown-toggle dropdown-toggle-split"
+              text=""
+            />
+          </div>
         </div>
       </div>
 

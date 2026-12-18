@@ -35,6 +35,8 @@ const routes = {
       ".review-page .card-header",
       ".review-header-title",
       ".review-header-title + div",
+      ".review-readonly-value",
+      ".review-description",
       ".card-header-tabs",
       ".review-workbench",
       ".commit-summary-grid",
@@ -171,6 +173,7 @@ await send("Page.addScriptToEvaluateOnNewDocument", { source: observer });
 // A first visit stores the session, the branding and the review fields,
 // as for a returning user.
 await setDelay(0);
+await fetch(`${app}/__role?role=USER`);
 for (const path of ["/dashboard", "/review/r1"]) {
   await send("Page.navigate", { url: `${app}${path}` });
   await sleep(1500);
@@ -183,8 +186,19 @@ const boxes = (selectors) =>
     return box ? [Math.round(box.top * 10) / 10, Math.round(box.height * 10) / 10] : null;
   })`);
 
+let role = "USER";
 for (const [name, [path, landmarks]] of Object.entries(routes)) {
   if (process.env.ONLY && !process.env.ONLY.split(",").includes(name)) continue;
+  // Admin pages as an admin; the rest as a reviewer. A role change is
+  // loaded once first, so the cached profile matches it.
+  const routeRole = name.startsWith("admin") ? "ADMIN" : "USER";
+  if (routeRole !== role) {
+    role = routeRole;
+    await fetch(`${app}/__role?role=${role}`);
+    await setDelay(0);
+    await send("Page.navigate", { url: `${app}${path}` });
+    await sleep(1500);
+  }
   const selectors = [...common, ...landmarks];
   await setDelay(20000);
   await send("Page.navigate", { url: `${app}${path}` });

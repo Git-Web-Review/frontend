@@ -19,12 +19,14 @@ const bob = person("u2", "bob.durand@example.com", "bob");
 const carol = person("u3", "carol.petit@example.com", null);
 const dave = person("u4", "dave.leroy@example.com", "dave");
 
+// The reader is a reviewer of r1, the view the skeleton draws; the check
+// makes them an admin for the admin pages (GET /__role?role=ADMIN).
 export const me = {
-  id: "u1",
+  id: "u3",
   firebaseUid: "uid-1",
-  email: alice.email,
-  hostname: alice.hostname,
-  role: "ADMIN",
+  email: carol.email,
+  hostname: carol.hostname,
+  role: "USER",
   createdAt: at,
   updatedAt: at,
   settings: null,
@@ -282,9 +284,13 @@ const users = [alice, bob, carol, dave].map((user, index) => ({
 }));
 
 /** The answer of a GET, by path without the /v1 prefix; null when unknown. */
-export function answer(path: string, query: URLSearchParams): unknown {
+export function answer(
+  path: string,
+  query: URLSearchParams,
+  role: string,
+): unknown {
   const routes: [RegExp, () => unknown][] = [
-    [/^\/me$/, () => me],
+    [/^\/me$/, () => ({ ...me, role })],
     [/^\/branding$/, () => ({ appName: "Code Review", logo: null })],
     [
       /^\/notifications$/,

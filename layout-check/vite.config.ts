@@ -1,5 +1,6 @@
 // The app on fake data: Firebase stubbed, the API answered from fixtures.ts
-// after a delay set by GET /__delay?ms=N, so skeletons show, then content.
+// after a delay set by GET /__delay?ms=N, so skeletons show, then content;
+// GET /__role?role=ADMIN|USER sets the role /me answers.
 import { fileURLToPath } from "node:url";
 import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
@@ -7,6 +8,7 @@ import { answer } from "./fixtures";
 
 const here = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 let delayMs = 0;
+let role = "USER";
 
 const mockApi: Plugin = {
   name: "mock-api",
@@ -17,6 +19,10 @@ const mockApi: Plugin = {
         response.setHeader("content-type", type);
         response.end(body);
       };
+      if (url.pathname === "/__role") {
+        role = url.searchParams.get("role") ?? "USER";
+        return send("text/plain", "ok");
+      }
       if (url.pathname === "/__delay") {
         delayMs = Number(url.searchParams.get("ms") ?? 0);
         return send("text/plain", "ok");
@@ -43,6 +49,7 @@ const mockApi: Plugin = {
       const body = answer(
         url.pathname.slice("/api/v1".length),
         url.searchParams,
+        role,
       );
       setTimeout(() => {
         response.statusCode = body === null ? 404 : 200;

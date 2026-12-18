@@ -140,14 +140,23 @@ export function OverviewTabSkeleton() {
           <dl className="review-description-summary mb-0 small">
             <dt>{t("reviewTitle")}</dt>
             <dd>
-              <SkeletonField className="form-control form-control-sm" />
+              <div className="review-readonly-value text-break">
+                <SkeletonBar width="70%" />
+              </div>
             </dd>
             <dt>{t("description")}</dt>
             <dd>
-              <SkeletonField
-                className="form-control form-control-sm"
-                rows={4}
-              />
+              <div className="review-readonly-value">
+                {/* pre-wrap text in a line-clamp box: one inline run holding a line,
+                    a blank line and a line. */}
+                <div className="review-description">
+                  <span>
+                    <SkeletonBar inline width="300px" />
+                    {"\n\n"}
+                    <SkeletonBar inline width="420px" />
+                  </span>
+                </div>
+              </div>
             </dd>
           </dl>
           <div className="commit-summary-grid mt-3 mb-3">
