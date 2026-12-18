@@ -4,7 +4,8 @@ import { ApiClientError, apiRequest } from "../../api/client";
 import { useAuth } from "../../auth/AuthProvider";
 import { DateTimeText } from "../../components/DateTimeText";
 import { useI18n } from "../../i18n/I18nProvider";
-import type { Snippet } from "../../types/api";
+import type { CommitLogLinkRule, Snippet } from "../../types/api";
+import { snippetFileLink } from "./snippet-links";
 import { errorText, userLabel } from "../review/review-display";
 import { parseSnippet } from "./parse-snippet";
 import { SnippetCommits } from "./SnippetCommits";
@@ -22,7 +23,10 @@ export function SnippetViewPage() {
   const navigate = useNavigate();
   const actions = useSnippetActions();
   const [snippet, setSnippet] = useState<Snippet | null>(null);
-  const [error, setError] = useState<{ notFound: boolean; message: string } | null>(null);
+  const [error, setError] = useState<{
+    notFound: boolean;
+    message: string;
+  } | null>(null);
 
   useEffect(() => {
     if (!idToken) {
@@ -42,6 +46,19 @@ export function SnippetViewPage() {
       );
   }, [idToken, snippetId]);
 
+  const [linkRules, setLinkRules] = useState<CommitLogLinkRule[]>([]);
+  useEffect(() => {
+    if (idToken) {
+      apiRequest<CommitLogLinkRule[]>("/snippet-link-rules", idToken)
+        .then(setLinkRules)
+        .catch(() => setLinkRules([]));
+    }
+  }, [idToken]);
+  const fileLink = useMemo(
+    () => snippetFileLink(linkRules, snippet?.repository ?? null),
+    [linkRules, snippet?.repository],
+  );
+
   const comments = useSnippetComments(snippetId, snippet?.owner.id ?? "");
   const commits = useMemo(
     () => (snippet ? parseSnippet(snippet.content) : []),
@@ -52,8 +69,13 @@ export function SnippetViewPage() {
     return (
       <div className="card">
         <div className="empty-state">
-          <i className="bi bi-hourglass-bottom fs-3 d-block mb-2" aria-hidden="true" />
-          <p className="mb-3">{error.notFound ? t("snippetNotFound") : error.message}</p>
+          <i
+            className="bi bi-hourglass-bottom fs-3 d-block mb-2"
+            aria-hidden="true"
+          />
+          <p className="mb-3">
+            {error.notFound ? t("snippetNotFound") : error.message}
+          </p>
           <Link className="btn btn-outline-secondary" to="/snippet">
             {t("snippetBack")}
           </Link>
@@ -79,7 +101,10 @@ export function SnippetViewPage() {
   return (
     <div>
       <div className="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
-        <Link className="btn btn-link px-0 d-inline-flex align-items-center gap-2" to="/snippet">
+        <Link
+          className="btn btn-link px-0 d-inline-flex align-items-center gap-2"
+          to="/snippet"
+        >
           <i className="bi bi-arrow-left" aria-hidden="true" />
           {t("snippetMine")}
         </Link>
@@ -130,13 +155,20 @@ export function SnippetViewPage() {
         <div className="card-header border-bottom">
           <div className="d-flex flex-wrap align-items-start justify-content-between gap-3">
             <div className="min-w-0">
-              <h3 className="card-title review-header-title text-break">{snippet.name ?? snippet.title}</h3>
+              <h3 className="card-title review-header-title text-break">
+                {snippet.name ?? snippet.title}
+              </h3>
               <div className="text-secondary small">
                 {t("snippetSharedBy")} {userLabel(snippet.owner)} -{" "}
-                <DateTimeText label={t("snippetCreatedAt")} value={snippet.createdAt} />
+                <DateTimeText
+                  label={t("snippetCreatedAt")}
+                  value={snippet.createdAt}
+                />
               </div>
               {snippet.description ? (
-                <p className="snippet-description text-break mt-2 mb-0">{snippet.description}</p>
+                <p className="snippet-description text-break mt-2 mb-0">
+                  {snippet.description}
+                </p>
               ) : null}
             </div>
             <div className="d-flex flex-wrap align-items-center gap-2">
@@ -158,9 +190,15 @@ export function SnippetViewPage() {
               ) : null}
               <span className="badge text-bg-success">+{additions}</span>
               <span className="badge text-bg-danger">-{deletions}</span>
-              <span className="badge review-meta-badge" title={t("snippetExpiryHint")}>
+              <span
+                className="badge review-meta-badge"
+                title={t("snippetExpiryHint")}
+              >
                 <i className="bi bi-hourglass-split me-1" aria-hidden="true" />
-                <DateTimeText label={t("snippetExpiresAt")} value={snippet.expiresAt} />
+                <DateTimeText
+                  label={t("snippetExpiresAt")}
+                  value={snippet.expiresAt}
+                />
               </span>
             </div>
           </div>
@@ -171,6 +209,7 @@ export function SnippetViewPage() {
             commits={commits}
             comments={comments}
             gitwebUrl={isBrowsable(snippet.gitwebUrl) ? snippet.gitwebUrl : ""}
+            fileLink={fileLink}
           />
         </div>
       </div>

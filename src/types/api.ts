@@ -494,6 +494,8 @@ export type SnippetSummary = {
   /** Given by the author; shown instead of `title` when set. */
   name: string | null;
   description: string | null;
+  /** E.g. `framework/make-pkg`; snippet link rules turn it into links. */
+  repository: string | null;
   gitwebUrl: string | null;
   sourceProject: string | null;
   sourceBranch: string | null;

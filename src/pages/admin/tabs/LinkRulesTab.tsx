@@ -3,18 +3,19 @@ import { RefreshButton } from "../../../components/RefreshButton";
 import { useI18n } from "../../../i18n/I18nProvider";
 import { LinkRuleRow } from "./link-rules/LinkRuleRow";
 import { NewLinkRuleForm } from "./link-rules/NewLinkRuleForm";
-import { useLinkRules } from "./link-rules/useLinkRules";
+import { LINK_RULE_KINDS, useLinkRules } from "./link-rules/useLinkRules";
 
-export function LinkRulesTab() {
+export function LinkRulesTab({ kind }: { kind: keyof typeof LINK_RULE_KINDS }) {
   const { idToken } = useAuth();
   const { t } = useI18n();
-  const rules = useLinkRules();
+  const { endpoint, titleKey, variablesKey } = LINK_RULE_KINDS[kind];
+  const rules = useLinkRules(endpoint);
 
   return (
     <div className="col-12">
       <div className="card card-primary card-outline">
         <div className="card-header d-flex flex-wrap align-items-center justify-content-between gap-3">
-          <h3 className="card-title mb-0">{t("commitLogLinkRules")}</h3>
+          <h3 className="card-title mb-0">{t(titleKey)}</h3>
           <RefreshButton
             disabled={!idToken}
             loading={rules.loading}
@@ -25,9 +26,7 @@ export function LinkRulesTab() {
           {rules.errorMessage ? (
             <div className="alert alert-danger">{rules.errorMessage}</div>
           ) : null}
-          <p className="text-secondary small mb-3">
-            {t("commitLogLinkRuleVariables")}
-          </p>
+          <p className="text-secondary small mb-3">{t(variablesKey)}</p>
           <NewLinkRuleForm rules={rules} />
 
           {rules.rules.length ? (

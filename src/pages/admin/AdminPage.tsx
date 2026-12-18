@@ -23,6 +23,7 @@ const adminTabIds = [
   "users",
   "admins",
   "linkRules",
+  "snippetLinkRules",
   "gitwebUrlRules",
   "reviewFields",
   "projectDefaultReviewers",
@@ -86,6 +87,7 @@ export function AdminPage() {
     { id: "users", label: t("users"), icon: "bi-person-lines-fill" },
     { id: "admins", label: t("admins"), icon: "bi-people" },
     { id: "linkRules", label: t("commitLogLinkRules"), icon: "bi-link-45deg" },
+    { id: "snippetLinkRules", label: t("snippetLinkRules"), icon: "bi-file-diff" },
     { id: "gitwebUrlRules", label: t("gitwebUrlRules"), icon: "bi-git" },
     {
       id: "reviewFields",
@@ -134,7 +136,9 @@ export function AdminPage() {
       case "admins":
         return <AdminsTab />;
       case "linkRules":
-        return <LinkRulesTab />;
+        return <LinkRulesTab key="commitLog" kind="commitLog" />;
+      case "snippetLinkRules":
+        return <LinkRulesTab key="snippet" kind="snippet" />;
       case "gitwebUrlRules":
         return <GitwebUrlRulesTab />;
       case "reviewFields":

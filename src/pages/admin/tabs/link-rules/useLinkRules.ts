@@ -58,8 +58,25 @@ const linkRulePayload = (draft: LinkRuleDraft) =>
     enabled: draft.enabled,
   });
 
-/** The commit log link rules, one editable draft per rule plus the new one. */
-export function useLinkRules() {
+/** The two link rule lists the admin edits: commit logs and snippet files. */
+export const LINK_RULE_KINDS = {
+  commitLog: {
+    endpoint: "/commit-log-link-rules",
+    titleKey: "commitLogLinkRules",
+    variablesKey: "commitLogLinkRuleVariables",
+  },
+  snippet: {
+    endpoint: "/snippet-link-rules",
+    titleKey: "snippetLinkRules",
+    variablesKey: "snippetLinkRuleVariables",
+  },
+} as const satisfies Record<
+  string,
+  { endpoint: string; titleKey: TranslationKey; variablesKey: TranslationKey }
+>;
+
+/** The link rules at `endpoint`, one editable draft per rule plus the new one. */
+export function useLinkRules(endpoint: string) {
   const { idToken } = useAuth();
   const { t } = useI18n();
   const { showToast } = useToast();
@@ -89,7 +106,7 @@ export function useLinkRules() {
     setErrorMessage("");
     try {
       const nextRules = await apiRequest<CommitLogLinkRule[]>(
-        "/commit-log-link-rules",
+        endpoint,
         idToken,
       );
       setRules(nextRules);
@@ -103,7 +120,7 @@ export function useLinkRules() {
 
   useEffect(() => {
     void loadRules();
-  }, [idToken]);
+  }, [idToken, endpoint]);
 
   /** Runs a change, then reloads the rules; errors land in the message. */
   const mutate = async (
@@ -136,7 +153,7 @@ export function useLinkRules() {
     await mutate(
       setSaving,
       async (token) => {
-        await apiRequest<CommitLogLinkRule>("/commit-log-link-rules", token, {
+        await apiRequest<CommitLogLinkRule>(endpoint, token, {
           method: "POST",
           body: linkRulePayload(newRule),
         });
@@ -161,7 +178,7 @@ export function useLinkRules() {
     await mutate(
       (pending) => setUpdatingRuleId(pending ? ruleId : null),
       (token) =>
-        apiRequest<CommitLogLinkRule>(`/commit-log-link-rules/${ruleId}`, token, {
+        apiRequest<CommitLogLinkRule>(`${endpoint}/${ruleId}`, token, {
           method: "PATCH",
           body: linkRulePayload(draft),
         }),
@@ -173,11 +190,9 @@ export function useLinkRules() {
     mutate(
       (pending) => setDeletingRuleId(pending ? ruleId : null),
       (token) =>
-        apiRequest<CommitLogLinkRuleDeletion>(
-          `/commit-log-link-rules/${ruleId}`,
-          token,
-          { method: "DELETE" },
-        ),
+        apiRequest<CommitLogLinkRuleDeletion>(`${endpoint}/${ruleId}`, token, {
+          method: "DELETE",
+        }),
       "commitLogLinkRuleDeleted",
     );
 

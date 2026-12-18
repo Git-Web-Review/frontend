@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import type { SnippetFileLink } from "./snippet-links";
 import { useI18n } from "../../i18n/I18nProvider";
 import { useCloseMenusOnOutsideClick } from "../../utils/useCloseMenusOnOutsideClick";
 import { CommitFileList } from "../review/CommitFileList";
@@ -16,10 +17,12 @@ const shortHash = (hash: string | null) => hash?.slice(0, 12) ?? "";
 export function SnippetCommits({
   commits,
   gitwebUrl,
+  fileLink,
   comments,
 }: {
   commits: SnippetCommit[];
   gitwebUrl: string;
+  fileLink: SnippetFileLink | null;
   comments: SnippetComments;
 }) {
   const { t } = useI18n();
@@ -32,7 +35,9 @@ export function SnippetCommits({
   const commit = commits[activeIndex] ?? commits[0];
 
   if (!commit) {
-    return <div className="empty-state border rounded">{t("snippetNoDiff")}</div>;
+    return (
+      <div className="empty-state border rounded">{t("snippetNoDiff")}</div>
+    );
   }
 
   /** What comments point at: the hash, else the commit's place. */
@@ -49,13 +54,18 @@ export function SnippetCommits({
         {index + 1}/{commits.length}
       </span>
       {item.hash ? (
-        <span className="font-monospace small flex-shrink-0">{shortHash(item.hash)}</span>
+        <span className="font-monospace small flex-shrink-0">
+          {shortHash(item.hash)}
+        </span>
       ) : null}
       <span className="text-truncate flex-grow-1 text-start">
         {item.subject ?? t("snippetUntitledCommit")}
       </span>
       {threadCount(item, index) ? (
-        <span className="badge review-meta-badge flex-shrink-0" title={t("fileComments")}>
+        <span
+          className="badge review-meta-badge flex-shrink-0"
+          title={t("fileComments")}
+        >
           <i className="bi bi-chat-left-text me-1" aria-hidden="true" />
           {threadCount(item, index)}
         </span>
@@ -71,7 +81,10 @@ export function SnippetCommits({
     <>
       {commits.length > 1 ? (
         <div className="review-commit-nav d-flex align-items-center gap-2 mb-3">
-          <div className="dropdown position-relative flex-grow-1 min-w-0" ref={navRef}>
+          <div
+            className="dropdown position-relative flex-grow-1 min-w-0"
+            ref={navRef}
+          >
             <button
               aria-expanded={navOpen}
               className="btn btn-outline-secondary w-100 d-flex align-items-center gap-2 review-commit-nav-toggle"
@@ -143,10 +156,15 @@ export function SnippetCommits({
             <summary className="card-header fw-semibold">
               <span className="d-inline-flex align-items-center gap-2">
                 {t("gitwebLog")}
-                <i className="bi bi-chevron-down review-log-chevron" aria-hidden="true" />
+                <i
+                  className="bi bi-chevron-down review-log-chevron"
+                  aria-hidden="true"
+                />
               </span>
             </summary>
-            <pre className="card-body mb-0 review-log-body">{commit.header}</pre>
+            <pre className="card-body mb-0 review-log-body">
+              {commit.header}
+            </pre>
           </details>
         ) : null}
         <CommitFileList
@@ -161,13 +179,15 @@ export function SnippetCommits({
           renderThreads: comments.renderThreads,
         }}
       >
-        <div className="snippet-view">
+        <div className={fileLink ? undefined : "snippet-view"}>
           {commit.files.map((file, index) => (
             <SnippetFileCard
               key={`${activeIndex}:${index}:${file.path}`}
               file={file}
               gitwebUrl={gitwebUrl}
               commitKey={commitKey(commit, activeIndex)}
+              commitHash={commit.hash}
+              fileLink={fileLink}
               comments={comments}
             />
           ))}

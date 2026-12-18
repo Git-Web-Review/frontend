@@ -5,25 +5,53 @@ import { diffAnchorId, targetKey } from "../review/comment-threads";
 import { DiffFileLines } from "../review/DiffFileLines";
 import { languageForPath } from "../review/diff-highlight";
 import type { CommentTarget } from "../review/review-utils";
+import type { SnippetFileLink } from "./snippet-links";
 import { sameTarget } from "./snippet-threads";
 import type { SnippetComments } from "./useSnippetComments";
-
-const ignore = () => {};
 
 /** One file of a snippet: the review's diff card, with its comments. */
 export function SnippetFileCard({
   file,
   gitwebUrl,
   commitKey,
+  commitHash,
+  fileLink,
   comments,
 }: {
   file: ReviewDiffFile;
   gitwebUrl: string;
   /** The commit's hash, or `#<index>` for a pasted commit without one. */
   commitKey: string;
+  commitHash: string | null;
+  fileLink: SnippetFileLink | null;
   comments: SnippetComments;
 }) {
   const { t } = useI18n();
+  const lineLink = useMemo(
+    () =>
+      fileLink
+        ? (side: "old" | "new", line: number | null) =>
+            fileLink(
+              side,
+              side === "old" ? (file.oldPath ?? file.path) : file.path,
+              line,
+              commitHash,
+            )
+        : undefined,
+    [fileLink, file.path, file.oldPath, commitHash],
+  );
+  const openLine = useCallback(
+    (target: CommentTarget) => {
+      const url = lineLink?.(
+        target.side === "BEFORE" ? "old" : "new",
+        target.lineNumber,
+      );
+      if (url) {
+        window.open(url, "_blank", "noopener");
+      }
+    },
+    [lineLink],
+  );
   const [expanded, setExpanded] = useState(true);
   const toggle = () => setExpanded((value) => !value);
   const fileTarget = {
@@ -83,7 +111,10 @@ export function SnippetFileCard({
           <span className="badge text-bg-success ms-2">+{file.additions}</span>
           <span className="badge text-bg-danger ms-1">-{file.deletions}</span>
           {!expanded && fileThreads.length ? (
-            <span className="badge review-meta-badge ms-2" title={t("fileComments")}>
+            <span
+              className="badge review-meta-badge ms-2"
+              title={t("fileComments")}
+            >
               <i className="bi bi-chat-left-text me-1" aria-hidden="true" />
               {fileThreads.length}
             </span>
@@ -106,7 +137,9 @@ export function SnippetFileCard({
           <i className="bi bi-chat-left-text" aria-hidden="true" />
         </button>
       </div>
-      {target && sameTarget(target, fileTarget) ? comments.renderComposer() : null}
+      {target && sameTarget(target, fileTarget)
+        ? comments.renderComposer()
+        : null}
       {expanded ? (
         <>
           {comments.renderThreads(
@@ -123,7 +156,8 @@ export function SnippetFileCard({
             lineThreads={lineThreads}
             composerKey={composerKey}
             onToggleComment={comments.toggleComment}
-            onOpenLocation={ignore}
+            onOpenLocation={openLine}
+            fileLink={lineLink}
           />
         </>
       ) : null}

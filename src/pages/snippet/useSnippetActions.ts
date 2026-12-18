@@ -15,6 +15,7 @@ export type SnippetCreateBody = {
   title?: string;
   name?: string;
   description?: string;
+  repository?: string;
 };
 
 /** Copying, creating and deleting snippets, with their toasts. */
@@ -42,11 +43,10 @@ export function useSnippetActions() {
     }
     setCreating(true);
     try {
-      const snippet = await apiRequest<SnippetSummary>(
-        "/snippets",
-        idToken,
-        { method: "POST", body: JSON.stringify(body) },
-      );
+      const snippet = await apiRequest<SnippetSummary>("/snippets", idToken, {
+        method: "POST",
+        body: JSON.stringify(body),
+      });
       const copied = await copyText(snippetUrl(snippet.id));
       showToast(t(copied ? "snippetCreatedCopied" : "snippetCreated"));
       navigate(`/snippet/${snippet.id}`);

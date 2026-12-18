@@ -23,6 +23,7 @@ export function SnippetComposer({
   const [input, setInput] = useState(() => searchParams.get("url") ?? "");
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
+  const [repository, setRepository] = useState("");
   const [detailsOpen, setDetailsOpen] = useState(false);
   const text = input.trim();
   const link = isLink(text);
@@ -30,7 +31,10 @@ export function SnippetComposer({
     () => (text && !link ? parseSnippet(text) : []),
     [text, link],
   );
-  const fileCount = commits.reduce((sum, commit) => sum + commit.files.length, 0);
+  const fileCount = commits.reduce(
+    (sum, commit) => sum + commit.files.length,
+    0,
+  );
   const commitCount = commits.filter((commit) => commit.hash).length;
   const valid = link || fileCount > 0;
 
@@ -44,13 +48,22 @@ export function SnippetComposer({
         : { content: input, title: snippetTitle(commits) }),
       name,
       description,
+      repository,
     });
   };
 
   const detection = !text
-    ? { icon: "bi-info-circle", className: "text-secondary", label: t("snippetInputHint") }
+    ? {
+        icon: "bi-info-circle",
+        className: "text-secondary",
+        label: t("snippetInputHint"),
+      }
     : link
-      ? { icon: "bi-link-45deg", className: "text-primary", label: t("snippetDetectedLink") }
+      ? {
+          icon: "bi-link-45deg",
+          className: "text-primary",
+          label: t("snippetDetectedLink"),
+        }
       : fileCount
         ? {
             icon: "bi-file-diff",
@@ -62,7 +75,11 @@ export function SnippetComposer({
                 })
               : t("snippetDetectedFiles", { files: String(fileCount) }),
           }
-        : { icon: "bi-exclamation-triangle", className: "text-danger", label: t("snippetNoDiff") };
+        : {
+            icon: "bi-exclamation-triangle",
+            className: "text-danger",
+            label: t("snippetNoDiff"),
+          };
 
   return (
     <div className="card dashboard-create-card">
@@ -76,7 +93,10 @@ export function SnippetComposer({
           aria-expanded={detailsOpen}
           onClick={() => setDetailsOpen((open) => !open)}
         >
-          <i className={`bi ${detailsOpen ? "bi-dash-lg" : "bi-plus-lg"}`} aria-hidden="true" />
+          <i
+            className={`bi ${detailsOpen ? "bi-dash-lg" : "bi-plus-lg"}`}
+            aria-hidden="true"
+          />
           {t("snippetDetails")}
         </button>
         {detailsOpen ? (
@@ -104,6 +124,17 @@ export function SnippetComposer({
               placeholder={t("snippetDescriptionPlaceholder")}
               onChange={(event) => setDescription(event.target.value)}
             />
+            <label className="form-label mt-2" htmlFor="snippet-repository">
+              {t("snippetRepository")}
+            </label>
+            <input
+              className="form-control font-monospace"
+              id="snippet-repository"
+              maxLength={300}
+              value={repository}
+              placeholder={t("snippetRepositoryPlaceholder")}
+              onChange={(event) => setRepository(event.target.value)}
+            />
           </div>
         ) : null}
         <label className="form-label" htmlFor="snippet-input">
@@ -125,7 +156,9 @@ export function SnippetComposer({
           }}
         />
         <div className="d-flex flex-wrap align-items-center justify-content-between gap-3 mt-3">
-          <div className={`small d-inline-flex align-items-center gap-2 ${detection.className}`}>
+          <div
+            className={`small d-inline-flex align-items-center gap-2 ${detection.className}`}
+          >
             <i className={`bi ${detection.icon}`} aria-hidden="true" />
             <span aria-live="polite">{detection.label}</span>
           </div>

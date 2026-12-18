@@ -127,10 +127,12 @@ const renderDiffMetaLine = (
   return null;
 };
 
+/** Where a line of either side opens; `null` leaves it plain text. */
+export type DiffLineLink = (side: "old" | "new", line: number | null) => string | null;
+
 const renderHunkHeaderContent = (
   line: string,
-  oldUrl: string | null,
-  newUrl: string | null,
+  lineLink: DiffLineLink,
 ): ReactNode => {
   const match = line.match(/^@@ -(\d+)((?:,\d+)?) \+(\d+)((?:,\d+)?) @@(.*)$/);
   if (!match) {
@@ -141,14 +143,8 @@ const renderHunkHeaderContent = (
   return (
     <>
       {"@@ "}
-      {diffMetaLink(
-        oldUrl ? `${oldUrl}#l${oldStart}` : null,
-        `-${oldStart}${oldCount}`,
-      )}{" "}
-      {diffMetaLink(
-        newUrl ? `${newUrl}#l${newStart}` : null,
-        `+${newStart}${newCount}`,
-      )}
+      {diffMetaLink(lineLink("old", Number(oldStart)), `-${oldStart}${oldCount}`)}{" "}
+      {diffMetaLink(lineLink("new", Number(newStart)), `+${newStart}${newCount}`)}
       {" @@"}
       {rest}
     </>
@@ -255,6 +251,7 @@ export const DiffFileLines = memo(function DiffFileLines({
   composerKey,
   onToggleComment,
   onOpenLocation,
+  fileLink,
 }: {
   patch: string;
   path: string;
@@ -269,15 +266,32 @@ export const DiffFileLines = memo(function DiffFileLines({
   composerKey: string | null;
   onToggleComment: (target: CommentTarget) => void;
   onOpenLocation: (target: CommentTarget) => void;
+  /** Replaces the git-web links (a snippet's link rule). */
+  fileLink?: DiffLineLink;
 }) {
   const { t } = useI18n();
   const rows = useMemo(() => diffRenderRows(patch), [patch]);
   const wordRanges = useMemo(() => changedRanges(rows), [rows]);
-  const { oldUrl, newUrl } = useMemo(
-    () =>
-      blobUrls(gitwebUrl, { path, oldPath }, diffBlobHashes(patch), commitHash),
-    [gitwebUrl, path, oldPath, patch, commitHash],
-  );
+  const { oldUrl, newUrl, lineLink } = useMemo(() => {
+    if (fileLink) {
+      return {
+        oldUrl: fileLink("old", null),
+        newUrl: fileLink("new", null),
+        lineLink: fileLink,
+      };
+    }
+    const urls = blobUrls(
+      gitwebUrl,
+      { path, oldPath },
+      diffBlobHashes(patch),
+      commitHash,
+    );
+    const lineLink: DiffLineLink = (side, line) => {
+      const url = side === "old" ? urls.oldUrl : urls.newUrl;
+      return url ? `${url}#l${line}` : null;
+    };
+    return { ...urls, lineLink };
+  }, [fileLink, gitwebUrl, path, oldPath, patch, commitHash]);
 
   // A `?file=…&line=…` link, whose block has to exist to scroll to it.
   const [searchParams] = useSearchParams();
@@ -334,7 +348,7 @@ export const DiffFileLines = memo(function DiffFileLines({
       return (
         <div className="diff-line-block" key={row.key}>
           <div className="diff-hunk-header">
-            {renderHunkHeaderContent(row.text, oldUrl, newUrl)}
+            {renderHunkHeaderContent(row.text, lineLink)}
           </div>
         </div>
       );
