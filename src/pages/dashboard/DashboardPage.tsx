@@ -20,6 +20,10 @@ import { CreateReviewModal } from "./CreateReviewModal";
 import { DASHBOARD_PANEL_ID, ReviewSection } from "./ReviewSection";
 import { useCreateReview } from "./useCreateReview";
 import { useReviewDashboard } from "./useReviewDashboard";
+import { SnippetList, useOwnSnippets } from "../snippet/SnippetList";
+
+/** Not a review section: the caller's snippets, between personal and project tabs. */
+const SNIPPETS_TAB = "snippets";
 
 /**
  * The personal review lists, as tabs: reviews you opened, reviews waiting on
@@ -90,8 +94,10 @@ export function DashboardPage() {
   const [errorMessage, setErrorMessage] = useState("");
   const [searchParams, setSearchParams] = useSearchParams();
   // An unknown value falls back to the first tab, like a removed project.
-  const activeSection = (searchParams.get("tab") ??
-    "owned") as DashboardSection;
+  const tabParam = searchParams.get("tab") ?? "owned";
+  const showSnippets = tabParam === SNIPPETS_TAB;
+  const activeSection = (showSnippets ? "owned" : tabParam) as DashboardSection;
+  const snippets = useOwnSnippets();
   const [openReviewActionsId, setOpenReviewActionsId] = useState<string | null>(
     null,
   );
@@ -140,7 +146,7 @@ export function DashboardPage() {
   };
 
   const tabs: Array<{
-    section: DashboardSection;
+    section: DashboardSection | typeof SNIPPETS_TAB;
     icon: string;
     label: string;
     emptyMessage: string;
@@ -153,6 +159,12 @@ export function DashboardPage() {
       label: t(tab.labelKey),
       emptyMessage: t(tab.emptyKey),
     })),
+    {
+      section: SNIPPETS_TAB,
+      icon: "bi-file-diff",
+      label: t("snippetMine"),
+      emptyMessage: t("snippetMineEmpty"),
+    },
     ...reviews.projects.map((project) => ({
       section: projectSection(project),
       icon: "bi-folder2-open",
@@ -161,8 +173,7 @@ export function DashboardPage() {
     })),
   ];
   // A project removed from the user's ownership falls back to the first tab.
-  const activeTab =
-    tabs.find((tab) => tab.section === activeSection) ?? tabs[0];
+  const activeTab = tabs.find((tab) => tab.section === tabParam) ?? tabs[0];
   const { preview } = create;
 
   return (
@@ -248,6 +259,7 @@ export function DashboardPage() {
                   id={`dashboard-tab-${tab.section}`}
                   role="tab"
                   title={
+                    tab.section !== SNIPPETS_TAB &&
                     sectionProject(tab.section) !== null
                       ? `${t("sourceProject")} ${tab.label}`
                       : undefined
@@ -260,31 +272,45 @@ export function DashboardPage() {
                   <i className={`bi ${tab.icon}`} aria-hidden="true" />
                   {tab.label}
                   <span className="badge">
-                    {reviews.pageOf(tab.section).total}
+                    {tab.section === SNIPPETS_TAB
+                      ? (snippets.snippets?.length ?? 0)
+                      : reviews.pageOf(tab.section).total}
                   </span>
                 </button>
               </li>
             </Fragment>
           ))}
         </ul>
-        <ReviewSection
-          key={activeTab.section}
-          section={activeTab.section}
-          emptyMessage={activeTab.emptyMessage}
-          page={reviews.pageOf(activeTab.section)}
-          loadingMore={!!reviews.loadingSections[activeTab.section]}
-          hasMore={reviews.hasMoreReviews(activeTab.section)}
-          loadMoreRef={reviews.loadMoreRef}
-          currentUser={currentUser}
-          openReviewActionsId={openReviewActionsId}
-          onToggleActions={(reviewId) =>
-            setOpenReviewActionsId((currentId) =>
-              currentId === reviewId ? null : reviewId,
-            )
-          }
-          deletingReviewId={deletingReviewId}
-          onDelete={(review) => void deleteReview(review)}
-        />
+        {activeTab.section === SNIPPETS_TAB ? (
+          <div
+            aria-labelledby={`dashboard-tab-${SNIPPETS_TAB}`}
+            className="dashboard-panel"
+            id={DASHBOARD_PANEL_ID}
+            role="tabpanel"
+            tabIndex={-1}
+          >
+            <SnippetList list={snippets} />
+          </div>
+        ) : (
+          <ReviewSection
+            key={activeTab.section}
+            section={activeTab.section}
+            emptyMessage={activeTab.emptyMessage}
+            page={reviews.pageOf(activeTab.section)}
+            loadingMore={!!reviews.loadingSections[activeTab.section]}
+            hasMore={reviews.hasMoreReviews(activeTab.section)}
+            loadMoreRef={reviews.loadMoreRef}
+            currentUser={currentUser}
+            openReviewActionsId={openReviewActionsId}
+            onToggleActions={(reviewId) =>
+              setOpenReviewActionsId((currentId) =>
+                currentId === reviewId ? null : reviewId,
+              )
+            }
+            deletingReviewId={deletingReviewId}
+            onDelete={(review) => void deleteReview(review)}
+          />
+        )}
       </div>
 
       {create.modalOpen && preview ? (

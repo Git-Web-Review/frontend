@@ -71,7 +71,7 @@ export function SnippetComposer({
       </div>
       <div className="card-body">
         <button
-          className="btn btn-link btn-sm px-0 mb-2 d-inline-flex align-items-center gap-1"
+          className="btn btn-link btn-sm px-0 mb-2 d-flex align-items-center gap-1"
           type="button"
           aria-expanded={detailsOpen}
           onClick={() => setDetailsOpen((open) => !open)}
