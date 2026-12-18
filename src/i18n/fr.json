@@ -322,6 +322,8 @@
     "commentLine": "Commenter cette ligne",
     "markdownCommentPlaceholder": "Commentaire...",
     "markdownPreviewEmpty": "Aperçu...",
+    "commentPreview": "Aperçu",
+    "commentEdit": "Écrire",
     "generalReviewComment": "Commentaire général",
     "addComment": "Ajouter le commentaire",
     "reviewComments": "Commentaires de la review",

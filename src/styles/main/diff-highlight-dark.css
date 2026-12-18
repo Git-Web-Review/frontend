@@ -78,7 +78,7 @@
 
 .diff-inline-comment-panel {
   display: grid;
-  grid-template-columns: minmax(20rem, 1fr) minmax(16rem, 0.75fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.75rem;
 }
 
@@ -90,6 +90,7 @@
 }
 
 .diff-inline-comment-preview {
+  min-height: 6.5rem;
   padding: 0.75rem;
   border: 1px solid var(--bs-border-color);
   border-radius: 0.375rem;
