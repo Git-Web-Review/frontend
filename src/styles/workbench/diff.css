@@ -142,3 +142,18 @@
   background: color-mix(in srgb, var(--color-del) 35%, transparent);
   border-radius: 2px;
 }
+
+/* Snapshot: the review diff viewer, read-only. */
+.snapshot-view .diff-comment-button {
+  visibility: hidden;
+}
+
+.snapshot-view .diff-line-number-link {
+  pointer-events: none;
+}
+
+.snapshot-header {
+  margin: 0;
+  font-family: var(--font-mono);
+  white-space: pre-wrap;
+}

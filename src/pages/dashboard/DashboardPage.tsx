@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { apiRequest } from "../../api/client";
 import { useAuth } from "../../auth/AuthProvider";
 import { useI18n } from "../../i18n/I18nProvider";
@@ -202,6 +202,18 @@ export function DashboardPage() {
                   )}
                   {t("createReview")}
                 </button>
+                <Link
+                  className="btn btn-outline-secondary d-inline-flex align-items-center gap-2"
+                  to={
+                    create.gitwebUrl.trim()
+                      ? `/snapshot?url=${encodeURIComponent(create.gitwebUrl.trim())}`
+                      : "/snapshot"
+                  }
+                  title={t("snapshotHint")}
+                >
+                  <i className="bi bi-eye" aria-hidden="true" />
+                  {t("snapshot")}
+                </Link>
               </div>
             </div>
             {errorMessage ? (
