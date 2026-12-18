@@ -13,6 +13,7 @@
 
 @import "./workbench/tokens.css";
 @import "./workbench/base.css";
+@import "./workbench/skeleton.css";
 @import "./workbench/app-shell.css";
 @import "./workbench/notifications.css";
 @import "./workbench/panels-buttons-forms.css";

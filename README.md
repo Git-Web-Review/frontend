@@ -28,6 +28,23 @@ allowlist; in the container it is compiled into the nginx host check.
 
 See the root `README.md` and `example.env` for Firebase setup details.
 
+### Loading skeletons
+
+Every page shows a skeleton while its data loads, built from the same markup
+as the content so nothing moves when the data arrives. `layout-check/` runs
+the app on fake data (Firebase stubbed, API mocked with a delay) and measures,
+in a headless Chromium, how far each landmark moves when the content replaces
+its skeleton:
+
+```sh
+npx vite --config layout-check/vite.config.ts &
+node layout-check/check.mjs /tmp/layout-check   # ONLY=review-files to pick routes
+```
+
+It prints the moves and the layout-shift score per route and writes a
+skeleton and a loaded screenshot of each. Moves left are data-dependent (a
+review with more files or reviewers than the skeleton draws).
+
 ## Container image
 
 The image **builds** the app and serves `dist/` with nginx as an unprivileged

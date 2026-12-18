@@ -21,6 +21,18 @@ import { notificationMatchesReview, stringFromPayload } from "../review-utils";
  * notification about the review reloads the review, without its patches,
  * and only the comment thread it is about (every comment on a new version).
  */
+// The admin-defined fields are the same on every review: the last list seen
+// lets the loading page lay them out before the review answers.
+const REVIEW_FIELDS_KEY = "reviewFields";
+
+export const cachedReviewFields = (): ReviewField[] => {
+  try {
+    return JSON.parse(localStorage.getItem(REVIEW_FIELDS_KEY) ?? "[]");
+  } catch {
+    return [];
+  }
+};
+
 export function useReviewData(
   reviewId: string,
   onReviewLoaded: (review: ReviewItem) => void,
@@ -85,9 +97,9 @@ export function useReviewData(
       return;
     }
 
-    setReviewFieldDefs(
-      await apiRequest<ReviewField[]>("/review-fields", idToken),
-    );
+    const fields = await apiRequest<ReviewField[]>("/review-fields", idToken);
+    setReviewFieldDefs(fields);
+    localStorage.setItem(REVIEW_FIELDS_KEY, JSON.stringify(fields));
   };
 
   const loadReviewComments = async () => {

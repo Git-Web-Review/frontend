@@ -1,0 +1,85 @@
+/* ------------------------------------------------------------- skeletons */
+
+/* A placeholder takes exactly the room of what it stands for, so nothing
+   moves when the data arrives:
+   - a text bar is an inline 1em bar, so it sits in a line box of the
+     surrounding font, inside the same element the real text uses;
+   - a control (button, badge, avatar) is the real element with the
+     .skeleton-box class: its own box, its ink hidden, a fill drawn over it;
+   - a form field is the real input or textarea, filled. */
+
+/* A soft light band sweeps the fill (NN/g: a skeleton reads as progress
+   only when it moves). */
+@keyframes gwr-shimmer {
+  to {
+    background-position-x: -200%;
+  }
+}
+
+.skeleton,
+.skeleton-box::after {
+  background:
+    linear-gradient(
+      90deg,
+      transparent 25%,
+      color-mix(in srgb, var(--color-bg) 60%, transparent) 50%,
+      transparent 75%
+    ),
+    color-mix(in srgb, var(--color-text) 9%, transparent) !important;
+  background-size: 200% 100% !important;
+  animation: gwr-shimmer 1.4s linear infinite;
+}
+
+/* One line of text, as a block: a line box around an inline bar. */
+.skeleton-line {
+  display: block;
+}
+
+/* One run of text inside a line. Top-aligned, a 1em box never makes its
+   line box taller than the text's; it is then nudged down to sit centred. */
+.skeleton-inline {
+  position: relative;
+  top: 0.2em;
+  display: inline-block;
+  max-width: 100%;
+  height: 1em;
+  border-radius: var(--radius-sm, 4px);
+  vertical-align: top;
+}
+
+/* A real control drawn as a placeholder. The fill is an overlay, so the
+   control's own (often !important) colours cannot hide it. */
+.skeleton-box {
+  position: relative;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  pointer-events: none;
+  user-select: none;
+}
+
+.skeleton-box::after {
+  position: absolute;
+  border-radius: inherit;
+  content: "";
+  inset: 0;
+}
+
+/* Contents keep their layout (gaps of a flex control) but no ink. */
+.skeleton-ink {
+  display: contents;
+  visibility: hidden;
+}
+
+/* A form field drawn as a placeholder: the real input, no border, filled. */
+.skeleton-field {
+  border-color: transparent !important;
+  pointer-events: none;
+  resize: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton,
+  .skeleton-box::after {
+    animation: none;
+  }
+}

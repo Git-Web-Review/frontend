@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
+import { SkeletonBox } from "../../components/Skeleton";
 import { apiRequest } from "../../api/client";
 import { useAuth } from "../../auth/AuthProvider";
 import { useI18n } from "../../i18n/I18nProvider";
@@ -282,10 +283,7 @@ export function DashboardPage() {
                         : reviews.pageOf(tab.section).total}
                     </span>
                   ) : (
-                    <span
-                      aria-hidden="true"
-                      className="skeleton skeleton-count"
-                    />
+                    <SkeletonBox className="badge" text="0" />
                   )}
                 </button>
               </li>

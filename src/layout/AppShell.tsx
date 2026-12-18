@@ -1,6 +1,7 @@
 import type { ReactNode, RefObject } from "react";
 import { useEffect, useRef, useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
+import { SkeletonBar } from "../components/Skeleton";
 import { useBranding } from "../branding/BrandingProvider";
 import { useI18n } from "../i18n/I18nProvider";
 import { useCloseMenusOnOutsideClick } from "../utils/useCloseMenusOnOutsideClick";
@@ -86,20 +87,19 @@ export function AppShell({ children }: AppShellProps) {
           <NavLink className="app-brand" to="/dashboard">
             {logoSrc ? (
               <img alt="" className="app-brand-logo" src={logoSrc} />
-            ) : !loaded || logoLoading ? (
+            ) : logoLoading ? (
               <span
                 aria-hidden="true"
                 className="skeleton app-brand-logo-skeleton"
               />
             ) : null}
-            {loaded ? (
-              <span className="app-brand-name">{appName || t("appName")}</span>
-            ) : (
-              <span
-                aria-hidden="true"
-                className="skeleton app-brand-name-skeleton"
-              />
-            )}
+            <span className="app-brand-name">
+              {loaded ? (
+                appName || t("appName")
+              ) : (
+                <SkeletonBar inline width="120px" />
+              )}
+            </span>
           </NavLink>
           <div className="app-header-end">
             <ul className="navbar-nav align-items-center">

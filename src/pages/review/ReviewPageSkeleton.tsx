@@ -1,4 +1,8 @@
-import { SkeletonBar, SkeletonStatus } from "../../components/Skeleton";
+import {
+  SkeletonBar,
+  SkeletonBox,
+  SkeletonStatus,
+} from "../../components/Skeleton";
 import { useI18n } from "../../i18n/I18nProvider";
 import type { ReviewTab } from "./review-utils";
 import {
@@ -19,9 +23,9 @@ const TABS = [
 ] as const;
 
 /**
- * The review page while it loads: the chrome of ReviewHeader (actions,
- * title, badges, tabs) and the active tab's body, with bars for the data.
- * The tabs already switch, so the right skeleton shows for the chosen tab.
+ * The review page while it loads, with the markup of ReviewHeader and of
+ * the active tab: same elements, bars in place of the data. The tabs
+ * already switch, so the chosen tab's skeleton shows.
  */
 export function ReviewPageSkeleton({
   activeTab,
@@ -34,22 +38,50 @@ export function ReviewPageSkeleton({
 
   return (
     <SkeletonStatus className="review-page" label={t("loadingReview")}>
-      <div className="d-flex justify-content-end gap-2 mb-3">
-        <SkeletonBar kind="btn" width="38px" />
-        <SkeletonBar kind="btn" width="110px" />
-        <SkeletonBar kind="btn" width="96px" />
+      <div className="d-flex flex-wrap align-items-center justify-content-end gap-3 mb-3">
+        <div className="d-flex flex-wrap gap-2">
+          <SkeletonBox
+            className="btn btn-outline-primary d-inline-flex align-items-center"
+            text={<i className="bi bi-box-arrow-up-right" />}
+          />
+          <SkeletonBox
+            className="btn btn-outline-secondary d-inline-flex align-items-center gap-2"
+            text={
+              <>
+                <i className="bi bi-arrow-repeat" />
+                {t("syncReview")}
+              </>
+            }
+          />
+        </div>
       </div>
 
       <div className="card-header border-bottom-0">
         <div className="d-flex flex-wrap align-items-start justify-content-between gap-3">
-          <div className="flex-grow-1">
-            <SkeletonBar kind="title" width="55%" />
-            <SkeletonBar width="35%" />
+          <div>
+            <h3 className="card-title review-header-title">
+              <SkeletonBar width="min(420px, 60vw)" />
+            </h3>
+            <div className="text-secondary small">
+              <SkeletonBar width="220px" />
+            </div>
           </div>
           <div className="d-flex align-items-center gap-2">
-            <SkeletonBar kind="pill" width="90px" />
-            <SkeletonBar kind="pill" width="36px" />
-            <SkeletonBar kind="pill" width="72px" />
+            <SkeletonBox
+              className="badge review-meta-badge"
+              text="0/0 commits"
+            />
+            <SkeletonBox
+              className="badge review-meta-badge"
+              text={
+                <>
+                  <i className="bi bi-people me-1" />
+                  0/0 reviewers
+                </>
+              }
+            />
+            <SkeletonBox className="badge review-meta-badge" text="v1" />
+            <SkeletonBox className="badge" text="IN REVIEW" />
           </div>
         </div>
       </div>
@@ -67,9 +99,9 @@ export function ReviewPageSkeleton({
                 <i className={`bi ${tab.icon} me-1`} aria-hidden="true" />
                 {t(tab.label)}
                 {tab.count ? (
-                  <span
-                    aria-hidden="true"
-                    className="skeleton skeleton-count ms-2"
+                  <SkeletonBox
+                    className="badge text-bg-secondary ms-2"
+                    text="0"
                   />
                 ) : null}
               </button>

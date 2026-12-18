@@ -1,9 +1,10 @@
 import { useEffect, type ReactNode } from "react";
 import { useSearchParams } from "react-router-dom";
-import { SkeletonLines } from "../../components/Skeleton";
+import { SkeletonStatus } from "../../components/Skeleton";
 import { useI18n } from "../../i18n/I18nProvider";
 import type { ReviewCommit, ReviewDiffFile } from "../../types/api";
 import { targetKey } from "./comment-threads";
+import { DiffLinesSkeleton } from "./DiffSkeleton";
 import { languageForPath } from "./diff-highlight";
 import {
   DiffFileLines,
@@ -224,11 +225,13 @@ function FilePatch({
   return patch !== null ? (
     children(patch)
   ) : (
-    <div className="diff-viewer overflow-hidden p-3" style={{ height }}>
-      <SkeletonLines
-        label={t("loadingDiff")}
-        lines={Math.min(12, Math.max(3, Math.floor(height / 28)))}
-      />
-    </div>
+    <SkeletonStatus className="diff-viewer" label={t("loadingDiff")}>
+      <div className="overflow-hidden" style={{ height }}>
+        {/* The box keeps the full height; the rows only fill the first screen. */}
+        <DiffLinesSkeleton
+          lines={Math.min(40, Math.ceil(height / estimatedLineHeightPx))}
+        />
+      </div>
+    </SkeletonStatus>
   );
 }
