@@ -221,6 +221,7 @@
     "kickerSnippet": "Partager un diff",
     "snippetHint": "Voir et partager un commit, un patch ou un lien git-web sans ouvrir de review",
     "snippetNew": "Nouveau snippet",
+    "snippetDetails": "Nom et description",
     "snippetName": "Nom (facultatif)",
     "snippetNamePlaceholder": "Par défaut, le titre du commit",
     "snippetDescription": "Description (facultative)",

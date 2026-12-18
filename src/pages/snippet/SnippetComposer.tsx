@@ -23,6 +23,7 @@ export function SnippetComposer({
   const [input, setInput] = useState(() => searchParams.get("url") ?? "");
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
+  const [detailsOpen, setDetailsOpen] = useState(false);
   const text = input.trim();
   const link = isLink(text);
   const commits = useMemo(
@@ -69,17 +70,42 @@ export function SnippetComposer({
         <h3 className="card-title">{t("snippetNew")}</h3>
       </div>
       <div className="card-body">
-        <label className="form-label" htmlFor="snippet-name">
-          {t("snippetName")}
-        </label>
-        <input
-          className="form-control mb-3"
-          id="snippet-name"
-          maxLength={300}
-          value={name}
-          placeholder={t("snippetNamePlaceholder")}
-          onChange={(event) => setName(event.target.value)}
-        />
+        <button
+          className="btn btn-link btn-sm px-0 mb-2 d-inline-flex align-items-center gap-1"
+          type="button"
+          aria-expanded={detailsOpen}
+          onClick={() => setDetailsOpen((open) => !open)}
+        >
+          <i className={`bi ${detailsOpen ? "bi-dash-lg" : "bi-plus-lg"}`} aria-hidden="true" />
+          {t("snippetDetails")}
+        </button>
+        {detailsOpen ? (
+          <div className="mb-3">
+            <label className="form-label" htmlFor="snippet-name">
+              {t("snippetName")}
+            </label>
+            <input
+              className="form-control mb-2"
+              id="snippet-name"
+              maxLength={300}
+              value={name}
+              placeholder={t("snippetNamePlaceholder")}
+              onChange={(event) => setName(event.target.value)}
+            />
+            <label className="form-label" htmlFor="snippet-description">
+              {t("snippetDescription")}
+            </label>
+            <textarea
+              className="form-control"
+              id="snippet-description"
+              rows={3}
+              maxLength={20000}
+              value={description}
+              placeholder={t("snippetDescriptionPlaceholder")}
+              onChange={(event) => setDescription(event.target.value)}
+            />
+          </div>
+        ) : null}
         <label className="form-label" htmlFor="snippet-input">
           {t("snippetInput")}
         </label>
@@ -97,18 +123,6 @@ export function SnippetComposer({
               submit();
             }
           }}
-        />
-        <label className="form-label mt-3" htmlFor="snippet-description">
-          {t("snippetDescription")}
-        </label>
-        <textarea
-          className="form-control"
-          id="snippet-description"
-          rows={3}
-          maxLength={20000}
-          value={description}
-          placeholder={t("snippetDescriptionPlaceholder")}
-          onChange={(event) => setDescription(event.target.value)}
         />
         <div className="d-flex flex-wrap align-items-center justify-content-between gap-3 mt-3">
           <div className={`small d-inline-flex align-items-center gap-2 ${detection.className}`}>
