@@ -127,6 +127,15 @@
   color: var(--color-text);
 }
 
+/* Only the title reads as the link, not the whole row (global a:hover). */
+.review-row:hover {
+  text-decoration: none;
+}
+
+.review-row:hover .review-row-title {
+  text-decoration: underline;
+}
+
 .review-row-main {
   min-width: 0;
 }
