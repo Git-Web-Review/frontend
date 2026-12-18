@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { SkeletonLines } from "../../../components/Skeleton";
 import { ApiClientError, apiRequest } from "../../../api/client";
 import { useAuth } from "../../../auth/AuthProvider";
 import { RefreshButton } from "../../../components/RefreshButton";
@@ -178,7 +179,11 @@ export function AdminsTab() {
             </div>
           ) : (
             <div className="empty-state">
-              {loading ? t("loadingAdmins") : t("noAdmins")}
+              {loading ? (
+                <SkeletonLines label={t("loadingAdmins")} />
+              ) : (
+                t("noAdmins")
+              )}
             </div>
           )}
         </div>

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { SkeletonListRows } from "../../components/Skeleton";
 import { apiRequest } from "../../api/client";
 import { useAuth } from "../../auth/AuthProvider";
 import { useI18n } from "../../i18n/I18nProvider";
@@ -30,7 +31,11 @@ export function useOwnSnippets() {
 }
 
 /** The rows of "My snippets", with their share and delete actions. */
-export function SnippetList({ list }: { list: ReturnType<typeof useOwnSnippets> }) {
+export function SnippetList({
+  list,
+}: {
+  list: ReturnType<typeof useOwnSnippets>;
+}) {
   const { t } = useI18n();
   const actions = useSnippetActions();
   const { snippets, error } = list;
@@ -39,11 +44,7 @@ export function SnippetList({ list }: { list: ReturnType<typeof useOwnSnippets> 
     return <div className="alert alert-danger m-3">{error}</div>;
   }
   if (snippets === null) {
-    return (
-      <div className="d-flex justify-content-center py-4">
-        <span className="spinner-border spinner-border-sm text-primary" />
-      </div>
-    );
+    return <SkeletonListRows label={t("loadingSnippets")} rows={3} />;
   }
   if (!snippets.length) {
     return <div className="empty-state">{t("snippetMineEmpty")}</div>;

@@ -1,3 +1,4 @@
+import { SkeletonLines } from "../../../components/Skeleton";
 import { useAuth } from "../../../auth/AuthProvider";
 import { RefreshButton } from "../../../components/RefreshButton";
 import { useI18n } from "../../../i18n/I18nProvider";
@@ -62,9 +63,11 @@ export function ServiceAccountsTab() {
             </div>
           ) : (
             <div className="empty-state">
-              {accounts.loading
-                ? t("loadingServiceAccounts")
-                : t("noServiceAccounts")}
+              {accounts.loading ? (
+                <SkeletonLines label={t("loadingServiceAccounts")} />
+              ) : (
+                t("noServiceAccounts")
+              )}
             </div>
           )}
         </div>

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { SkeletonLines } from "../../../components/Skeleton";
 import { ApiClientError, apiRequest } from "../../../api/client";
 import { useAuth } from "../../../auth/AuthProvider";
 import { RefreshButton } from "../../../components/RefreshButton";
@@ -55,10 +56,7 @@ export function ReviewFieldsTab() {
     setLoadingReviewFields(true);
     setErrorMessage("");
     try {
-      const fields = await apiRequest<ReviewField[]>(
-        "/review-fields",
-        idToken,
-      );
+      const fields = await apiRequest<ReviewField[]>("/review-fields", idToken);
       setReviewFields(fields);
       setReviewFieldDrafts(
         Object.fromEntries(
@@ -334,10 +332,7 @@ export function ReviewFieldsTab() {
                               {deletingReviewFieldId === field.id ? (
                                 <span className="spinner-border spinner-border-sm" />
                               ) : (
-                                <i
-                                  className="bi bi-trash"
-                                  aria-hidden="true"
-                                />
+                                <i className="bi bi-trash" aria-hidden="true" />
                               )}
                               {t("remove")}
                             </button>
@@ -351,9 +346,11 @@ export function ReviewFieldsTab() {
             </div>
           ) : (
             <div className="empty-state border rounded">
-              {loadingReviewFields
-                ? t("loadingReviewFields")
-                : t("noReviewFields")}
+              {loadingReviewFields ? (
+                <SkeletonLines label={t("loadingReviewFields")} />
+              ) : (
+                t("noReviewFields")
+              )}
             </div>
           )}
         </div>

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { SkeletonLines } from "../../../components/Skeleton";
 import { ApiClientError, apiRequest } from "../../../api/client";
 import { useAuth } from "../../../auth/AuthProvider";
 import { RefreshButton } from "../../../components/RefreshButton";
@@ -262,11 +263,13 @@ export function UsersTab({ reloadKey, onEditUser }: UsersTabProps) {
             </div>
           ) : (
             <div className="empty-state">
-              {loadingUsers
-                ? t("loadingUsers")
-                : users.length
-                  ? t("noUserSearchResults")
-                  : t("noUsers")}
+              {loadingUsers ? (
+                <SkeletonLines label={t("loadingUsers")} />
+              ) : users.length ? (
+                t("noUserSearchResults")
+              ) : (
+                t("noUsers")
+              )}
             </div>
           )}
         </div>

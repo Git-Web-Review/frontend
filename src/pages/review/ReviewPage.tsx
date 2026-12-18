@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { SkeletonCard } from "../../components/Skeleton";
 import { useAuth } from "../../auth/AuthProvider";
 import { useI18n } from "../../i18n/I18nProvider";
 import { CommentsTabPanel } from "./CommentsTabPanel";
@@ -158,14 +159,7 @@ export function ReviewPage() {
   );
 
   if (!review && loadingReview) {
-    return (
-      <div className="card">
-        <div className="card-body d-flex align-items-center gap-3">
-          <span className="spinner-border text-primary" />
-          <span>{t("loadingReview")}</span>
-        </div>
-      </div>
-    );
+    return <SkeletonCard label={t("loadingReview")} />;
   }
 
   if (!review) {

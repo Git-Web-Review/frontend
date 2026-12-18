@@ -44,6 +44,8 @@ export function useReviewDashboard(activeSection: DashboardSection) {
     Partial<Record<DashboardSection, ReviewDashboardPage>>
   >({});
   const [projects, setProjects] = useState<string[]>([]);
+  // False until the first dashboard answer: the lists are unknown, not empty.
+  const [loaded, setLoaded] = useState(false);
   const [loadingSections, setLoadingSections] = useState<
     Partial<Record<DashboardSection, boolean>>
   >({});
@@ -55,12 +57,17 @@ export function useReviewDashboard(activeSection: DashboardSection) {
       return;
     }
 
-    const dashboard = await apiRequest<ReviewDashboard>(
-      `/reviews/dashboard?${dashboardQuery()}`,
-      idToken,
-    );
-    setPages(pagesFromDashboard(dashboard));
-    setProjects(dashboard.projects.map((page) => page.project));
+    try {
+      const dashboard = await apiRequest<ReviewDashboard>(
+        `/reviews/dashboard?${dashboardQuery()}`,
+        idToken,
+      );
+      setPages(pagesFromDashboard(dashboard));
+      setProjects(dashboard.projects.map((page) => page.project));
+    } finally {
+      // A failed load falls back to the empty state, not an endless skeleton.
+      setLoaded(true);
+    }
   };
 
   const pageOf = (section: DashboardSection) =>
@@ -169,6 +176,7 @@ export function useReviewDashboard(activeSection: DashboardSection) {
   }, [idToken, pages, loadingSections, activeSection]);
 
   return {
+    loaded,
     projects,
     pageOf,
     loadingSections,

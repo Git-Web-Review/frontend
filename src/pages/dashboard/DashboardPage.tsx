@@ -271,11 +271,22 @@ export function DashboardPage() {
                 >
                   <i className={`bi ${tab.icon}`} aria-hidden="true" />
                   {tab.label}
-                  <span className="badge">
-                    {tab.section === SNIPPETS_TAB
-                      ? (snippets.snippets?.length ?? 0)
-                      : reviews.pageOf(tab.section).total}
-                  </span>
+                  {(
+                    tab.section === SNIPPETS_TAB
+                      ? snippets.snippets || snippets.error
+                      : reviews.loaded
+                  ) ? (
+                    <span className="badge">
+                      {tab.section === SNIPPETS_TAB
+                        ? (snippets.snippets?.length ?? 0)
+                        : reviews.pageOf(tab.section).total}
+                    </span>
+                  ) : (
+                    <span
+                      aria-hidden="true"
+                      className="skeleton skeleton-count"
+                    />
+                  )}
                 </button>
               </li>
             </Fragment>
@@ -296,6 +307,7 @@ export function DashboardPage() {
             key={activeTab.section}
             section={activeTab.section}
             emptyMessage={activeTab.emptyMessage}
+            loaded={reviews.loaded}
             page={reviews.pageOf(activeTab.section)}
             loadingMore={!!reviews.loadingSections[activeTab.section]}
             hasMore={reviews.hasMoreReviews(activeTab.section)}

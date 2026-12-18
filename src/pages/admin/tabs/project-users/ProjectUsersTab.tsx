@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { SkeletonLines } from "../../../../components/Skeleton";
 import { ApiClientError, apiRequest } from "../../../../api/client";
 import { useAuth } from "../../../../auth/AuthProvider";
 import { RefreshButton } from "../../../../components/RefreshButton";
@@ -305,7 +306,11 @@ export function ProjectUsersTab({
             </div>
           ) : (
             <div className="empty-state border rounded">
-              {loading ? t(labels.loading) : t(labels.empty)}
+              {loading ? (
+                <SkeletonLines label={t(labels.loading)} />
+              ) : (
+                t(labels.empty)
+              )}
             </div>
           )}
         </div>

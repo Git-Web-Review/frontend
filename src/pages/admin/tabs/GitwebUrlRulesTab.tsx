@@ -1,3 +1,4 @@
+import { SkeletonLines } from "../../../components/Skeleton";
 import { useAuth } from "../../../auth/AuthProvider";
 import { RefreshButton } from "../../../components/RefreshButton";
 import { useI18n } from "../../../i18n/I18nProvider";
@@ -54,9 +55,11 @@ export function GitwebUrlRulesTab() {
             </div>
           ) : (
             <div className="empty-state border rounded">
-              {rules.loading
-                ? t("loadingGitwebUrlRules")
-                : t("noGitwebUrlRules")}
+              {rules.loading ? (
+                <SkeletonLines label={t("loadingGitwebUrlRules")} />
+              ) : (
+                t("noGitwebUrlRules")
+              )}
             </div>
           )}
         </div>

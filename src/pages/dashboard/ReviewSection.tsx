@@ -1,4 +1,6 @@
 import type { RefObject } from "react";
+import { SkeletonListRows } from "../../components/Skeleton";
+import { useI18n } from "../../i18n/I18nProvider";
 import type { ReviewItem } from "../../types/api";
 import {
   canManageReview,
@@ -18,6 +20,7 @@ export const DASHBOARD_PANEL_ID = "dashboard-reviews-panel";
 type ReviewSectionProps = {
   section: DashboardSection;
   emptyMessage: string;
+  loaded: boolean;
   page: DashboardPageData;
   loadingMore: boolean;
   hasMore: boolean;
@@ -32,6 +35,7 @@ type ReviewSectionProps = {
 export function ReviewSection({
   section,
   emptyMessage,
+  loaded,
   page,
   loadingMore,
   hasMore,
@@ -42,6 +46,7 @@ export function ReviewSection({
   deletingReviewId,
   onDelete,
 }: ReviewSectionProps) {
+  const { t } = useI18n();
   return (
     <div
       aria-labelledby={`dashboard-tab-${section}`}
@@ -50,7 +55,9 @@ export function ReviewSection({
       role="tabpanel"
       tabIndex={-1}
     >
-      {page.items.length ? (
+      {!loaded ? (
+        <SkeletonListRows label={t("loadingReviews")} />
+      ) : page.items.length ? (
         <div className="list-group list-group-flush">
           {page.items.map((review) => (
             <ReviewListItem

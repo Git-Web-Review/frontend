@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
+import { SkeletonCard } from "../../components/Skeleton";
 import { ApiClientError, apiRequest } from "../../api/client";
 import { useAuth } from "../../auth/AuthProvider";
 import { DateTimeText } from "../../components/DateTimeText";
@@ -85,11 +86,7 @@ export function SnippetViewPage() {
   }
 
   if (!snippet) {
-    return (
-      <div className="d-flex justify-content-center py-5">
-        <span className="spinner-border text-primary" />
-      </div>
-    );
+    return <SkeletonCard label={t("loadingSnippet")} />;
   }
 
   const files = commits.flatMap((commit) => commit.files);

@@ -1,3 +1,4 @@
+import { SkeletonLines } from "../../../components/Skeleton";
 import { useAuth } from "../../../auth/AuthProvider";
 import { RefreshButton } from "../../../components/RefreshButton";
 import { useI18n } from "../../../i18n/I18nProvider";
@@ -50,7 +51,11 @@ export function LinkRulesTab({ kind }: { kind: keyof typeof LINK_RULE_KINDS }) {
             </div>
           ) : (
             <div className="empty-state border rounded">
-              {rules.loading ? t("loadingLinkRules") : t("noLinkRules")}
+              {rules.loading ? (
+                <SkeletonLines label={t("loadingLinkRules")} />
+              ) : (
+                t("noLinkRules")
+              )}
             </div>
           )}
         </div>

@@ -1,5 +1,6 @@
 import { useEffect, type ReactNode } from "react";
 import { useSearchParams } from "react-router-dom";
+import { SkeletonLines } from "../../components/Skeleton";
 import { useI18n } from "../../i18n/I18nProvider";
 import type { ReviewCommit, ReviewDiffFile } from "../../types/api";
 import { targetKey } from "./comment-threads";
@@ -223,12 +224,11 @@ function FilePatch({
   return patch !== null ? (
     children(patch)
   ) : (
-    <div
-      className="diff-viewer d-flex align-items-start justify-content-center gap-2 pt-3 text-secondary"
-      style={{ height }}
-    >
-      <span className="spinner-border spinner-border-sm" />
-      {t("loadingDiff")}
+    <div className="diff-viewer overflow-hidden p-3" style={{ height }}>
+      <SkeletonLines
+        label={t("loadingDiff")}
+        lines={Math.min(12, Math.max(3, Math.floor(height / 28)))}
+      />
     </div>
   );
 }
