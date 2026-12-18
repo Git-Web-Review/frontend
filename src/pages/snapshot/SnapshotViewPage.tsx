@@ -99,7 +99,7 @@ export function SnapshotViewPage() {
             type="button"
             onClick={() => void actions.copyLink(snapshot.id)}
           >
-            <i className="bi bi-link-45deg" aria-hidden="true" />
+            <i className="bi bi-share" aria-hidden="true" />
             {t("snapshotCopyLink")}
           </button>
           {canDelete ? (

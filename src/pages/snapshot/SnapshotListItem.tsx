@@ -94,7 +94,7 @@ export function SnapshotListItem({
                 onCopy();
               }}
             >
-              <i className="bi bi-link-45deg" aria-hidden="true" />
+              <i className="bi bi-share" aria-hidden="true" />
               {t("snapshotCopyLink")}
             </button>
             <button

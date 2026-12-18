@@ -240,7 +240,7 @@
     "snapshotCreatedAt": "Created",
     "snapshotExpiresAt": "Expires",
     "snapshotExpiryHint": "Deleted on this date unless someone opens it; each visit extends it by 7 days.",
-    "snapshotCopyLink": "Copy link",
+    "snapshotCopyLink": "Share",
     "snapshotDelete": "Delete",
     "snapshotDeleteTitle": "Delete this snapshot?",
     "snapshotDeleteMessage": "Its link will stop working for everyone.",
