@@ -33,7 +33,7 @@ export function useReviewData(
   >([]);
   const [reviewFieldDefs, setReviewFieldDefs] = useState<ReviewField[]>([]);
   const [reviewComments, setReviewComments] = useState<ReviewComment[]>([]);
-  const [loadingReview, setLoadingReview] = useState(false);
+  const [loadingReview, setLoadingReview] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
 
   const reportError = (error: unknown) => setErrorMessage(errorText(error, t));

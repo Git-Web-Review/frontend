@@ -29,11 +29,31 @@ type AuthContextValue = {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
+// The last signed-in profile, so a returning user gets the app at once
+// instead of a splash screen while Firebase restores the session and /me
+// answers. Display only: the API still checks every request's token.
+const SESSION_KEY = "currentUser";
+
+type CachedSession = { uid: string; user: CurrentUser };
+
+const readSession = (): CachedSession | null => {
+  try {
+    return JSON.parse(localStorage.getItem(SESSION_KEY) ?? "null");
+  } catch {
+    return null;
+  }
+};
+
+const forgetSession = () => localStorage.removeItem(SESSION_KEY);
+
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const [cachedSession] = useState(readSession);
   const [firebaseUser, setFirebaseUser] = useState<FirebaseUser | null>(null);
-  const [currentUser, setCurrentUser] = useState<CurrentUser | null>(null);
+  const [currentUser, setCurrentUser] = useState<CurrentUser | null>(
+    cachedSession?.user ?? null,
+  );
   const [idToken, setIdToken] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!cachedSession);
   const [error, setError] = useState<ApiError | null>(null);
   const loadedUidRef = useRef<string | null>(null);
 
@@ -43,10 +63,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const me = await apiRequest<CurrentUser>("/me", token);
     setCurrentUser(me);
     loadedUidRef.current = user.uid;
+    localStorage.setItem(
+      SESSION_KEY,
+      JSON.stringify({ uid: user.uid, user: me } satisfies CachedSession),
+    );
   };
 
   useEffect(() => {
     if (!firebaseAuth) {
+      forgetSession();
+      setCurrentUser(null);
       setLoading(false);
       return;
     }
@@ -58,6 +84,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setError(null);
 
       if (!user) {
+        forgetSession();
         setCurrentUser(null);
         setIdToken(null);
         loadedUidRef.current = null;
@@ -71,7 +98,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return;
       }
 
-      setLoading(true);
+      // The cached profile of this same account stays on screen while /me
+      // refreshes it; any other account waits for its own profile.
+      if (readSession()?.uid !== user.uid) {
+        setCurrentUser(null);
+        setLoading(true);
+      }
       void loadCurrentUser(user)
         .catch((unknownError: unknown) => {
           if (unknownError instanceof ApiClientError) {
@@ -79,6 +111,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           } else if (unknownError instanceof Error) {
             setError({ code: "UNKNOWN_ERROR", message: unknownError.message });
           }
+          forgetSession();
           setCurrentUser(null);
           loadedUidRef.current = null;
         })
@@ -100,6 +133,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (firebaseAuth) {
       await signOut(firebaseAuth);
     }
+    forgetSession();
     setCurrentUser(null);
     setIdToken(null);
     loadedUidRef.current = null;
