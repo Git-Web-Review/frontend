@@ -503,3 +503,19 @@ export type Snapshot = SnapshotSummary & {
   /** `git log -p` style text, read with `parseSnapshot`. */
   content: string;
 };
+
+/** One message of a snapshot thread; `commentId` is the thread. */
+export type SnapshotComment = {
+  id: string;
+  commentId: string;
+  commitHash: string | null;
+  filePath: string | null;
+  lineNumber: number | null;
+  side: ReviewCommentSide;
+  author: ReviewUserSummary;
+  done: boolean;
+  doneBy: ReviewUserSummary | null;
+  doneAt: string | null;
+  message: string;
+  createdAt: string;
+};

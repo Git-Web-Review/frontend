@@ -143,11 +143,7 @@
   border-radius: 2px;
 }
 
-/* Snapshot: the review diff viewer, read-only. */
-.snapshot-view .diff-comment-button {
-  visibility: hidden;
-}
-
+/* Snapshot: line numbers do not link anywhere. */
 .snapshot-view .diff-line-number-link {
   pointer-events: none;
 }

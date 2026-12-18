@@ -9,6 +9,7 @@ import { errorText, userLabel } from "../review/review-display";
 import { parseSnapshot } from "./parse-snapshot";
 import { SnapshotCommits } from "./SnapshotCommits";
 import { useSnapshotActions } from "./useSnapshotActions";
+import { useSnapshotComments } from "./useSnapshotComments";
 
 const isBrowsable = (url: string | null): url is string =>
   !!url && /^https?:\/\//i.test(url);
@@ -41,6 +42,7 @@ export function SnapshotViewPage() {
       );
   }, [idToken, snapshotId]);
 
+  const comments = useSnapshotComments(snapshotId, snapshot?.owner.id ?? "");
   const commits = useMemo(
     () => (snapshot ? parseSnapshot(snapshot.content) : []),
     [snapshot],
@@ -145,6 +147,12 @@ export function SnapshotViewPage() {
                 <i className="bi bi-file-diff me-1" aria-hidden="true" />
                 {files.length} {t("snapshotFiles")}
               </span>
+              {comments.threads.length ? (
+                <span className="badge review-meta-badge">
+                  <i className="bi bi-chat-left-text me-1" aria-hidden="true" />
+                  {comments.threads.length} {t("snapshotComments")}
+                </span>
+              ) : null}
               <span className="badge text-bg-success">+{additions}</span>
               <span className="badge text-bg-danger">-{deletions}</span>
               <span className="badge review-meta-badge" title={t("snapshotExpiryHint")}>
@@ -158,6 +166,7 @@ export function SnapshotViewPage() {
           <SnapshotCommits
             key={snapshot.id}
             commits={commits}
+            comments={comments}
             gitwebUrl={isBrowsable(snapshot.gitwebUrl) ? snapshot.gitwebUrl : ""}
           />
         </div>

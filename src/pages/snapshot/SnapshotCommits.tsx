@@ -2,8 +2,10 @@ import { useRef, useState } from "react";
 import { useI18n } from "../../i18n/I18nProvider";
 import { useCloseMenusOnOutsideClick } from "../../utils/useCloseMenusOnOutsideClick";
 import { CommitFileList } from "../review/CommitFileList";
+import { CommentSlotsContext } from "../review/DiffFileLines";
 import type { SnapshotCommit } from "./parse-snapshot";
 import { SnapshotFileCard } from "./SnapshotFileCard";
+import type { SnapshotComments } from "./useSnapshotComments";
 
 const shortHash = (hash: string | null) => hash?.slice(0, 12) ?? "";
 
@@ -14,9 +16,11 @@ const shortHash = (hash: string | null) => hash?.slice(0, 12) ?? "";
 export function SnapshotCommits({
   commits,
   gitwebUrl,
+  comments,
 }: {
   commits: SnapshotCommit[];
   gitwebUrl: string;
+  comments: SnapshotComments;
 }) {
   const { t } = useI18n();
   const [activeIndex, setActiveIndex] = useState(0);
@@ -31,6 +35,14 @@ export function SnapshotCommits({
     return <div className="empty-state border rounded">{t("snapshotNoDiff")}</div>;
   }
 
+  /** What comments point at: the hash, else the commit's place. */
+  const commitKey = (item: SnapshotCommit, index: number) =>
+    item.hash ?? `#${index}`;
+  const threadCount = (item: SnapshotCommit, index: number) =>
+    comments.threads.filter(
+      (thread) => thread.commitHash === commitKey(item, index),
+    ).length;
+
   const commitLabel = (item: SnapshotCommit, index: number) => (
     <>
       <span className="badge review-meta-badge flex-shrink-0">
@@ -42,6 +54,12 @@ export function SnapshotCommits({
       <span className="text-truncate flex-grow-1 text-start">
         {item.subject ?? t("snapshotUntitledCommit")}
       </span>
+      {threadCount(item, index) ? (
+        <span className="badge review-meta-badge flex-shrink-0" title={t("fileComments")}>
+          <i className="bi bi-chat-left-text me-1" aria-hidden="true" />
+          {threadCount(item, index)}
+        </span>
+      ) : null}
       <span className="badge review-meta-badge flex-shrink-0">
         <i className="bi bi-file-diff me-1" aria-hidden="true" />
         {item.files.length}
@@ -137,16 +155,24 @@ export function SnapshotCommits({
           gitwebUrl={gitwebUrl}
         />
       </div>
-      <div className="snapshot-view">
-        {commit.files.map((file, index) => (
-          <SnapshotFileCard
-            key={`${activeIndex}:${index}:${file.path}`}
-            file={file}
-            gitwebUrl={gitwebUrl}
-            commitHash={commit.hash ?? ""}
-          />
-        ))}
-      </div>
+      <CommentSlotsContext.Provider
+        value={{
+          renderComposer: comments.renderComposer,
+          renderThreads: comments.renderThreads,
+        }}
+      >
+        <div className="snapshot-view">
+          {commit.files.map((file, index) => (
+            <SnapshotFileCard
+              key={`${activeIndex}:${index}:${file.path}`}
+              file={file}
+              gitwebUrl={gitwebUrl}
+              commitKey={commitKey(commit, activeIndex)}
+              comments={comments}
+            />
+          ))}
+        </div>
+      </CommentSlotsContext.Provider>
     </>
   );
 }
