@@ -85,7 +85,7 @@ export function SnippetViewPage() {
     );
   }
 
-  if (!snippet) {
+  if (!snippet || !comments.loaded) {
     return <SnippetViewSkeleton />;
   }
 

@@ -66,7 +66,7 @@ export function ProjectUsersTab({
   const [knownProjects, setKnownProjects] = useState<string[]>([]);
   const [newProject, setNewProject] = useState("");
   const [newUserIds, setNewUserIds] = useState<string[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState("");

@@ -83,7 +83,7 @@ export function useLinkRules(endpoint: string) {
   const [rules, setRules] = useState<CommitLogLinkRule[]>([]);
   const [drafts, setDrafts] = useState<Record<string, LinkRuleDraft>>({});
   const [newRule, setNewRule] = useState<LinkRuleDraft>(emptyLinkRuleDraft);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [updatingRuleId, setUpdatingRuleId] = useState<string | null>(null);
   const [deletingRuleId, setDeletingRuleId] = useState<string | null>(null);

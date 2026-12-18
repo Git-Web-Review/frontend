@@ -24,7 +24,7 @@ export function UsersTab({ reloadKey, onEditUser }: UsersTabProps) {
   const { t } = useI18n();
   const { showToast } = useToast();
   const [users, setUsers] = useState<CurrentUser[]>([]);
-  const [loadingUsers, setLoadingUsers] = useState(false);
+  const [loadingUsers, setLoadingUsers] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
   const [pendingDeletion, setPendingDeletion] = useState<CurrentUser | null>(
     null,

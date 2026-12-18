@@ -97,7 +97,7 @@ export function ReviewPage() {
 
   const drafts = useReviewDetailsDrafts();
   const data = useReviewData(reviewId, drafts.resetDrafts);
-  const { review, reviewComments, loadingReview, errorMessage } = data;
+  const { review, reviewComments, loadingReview, loaded, errorMessage } = data;
   const permissions = reviewPermissions(review, currentUser);
   const details = useReviewDetailsForm(data, drafts, permissions);
   const statusActions = useReviewStatusActions(
@@ -158,8 +158,17 @@ export function ReviewPage() {
     [reviewComments],
   );
 
-  if (!review && loadingReview) {
-    return <ReviewPageSkeleton />;
+  const setActiveReviewTab = (tab: ReviewTab) => {
+    setSearchParams(tab === "overview" ? {} : { tab });
+  };
+
+  if (!loaded) {
+    return (
+      <ReviewPageSkeleton
+        activeTab={activeReviewTab}
+        onTabChange={setActiveReviewTab}
+      />
+    );
   }
 
   if (!review) {
@@ -175,9 +184,6 @@ export function ReviewPage() {
   }
 
   const { currentReviewer } = permissions;
-  const setActiveReviewTab = (tab: ReviewTab) => {
-    setSearchParams(tab === "overview" ? {} : { tab });
-  };
   const threadDiffAvailable = (thread: ReviewCommentThread) =>
     !!commentTargetCommit(review.commits, thread);
   const openComments = reviewComments.filter((comment) => !comment.done);

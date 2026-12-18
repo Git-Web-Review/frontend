@@ -1,5 +1,10 @@
 import type { Dispatch, RefObject, SetStateAction } from "react";
 import { useNavigate } from "react-router-dom";
+import {
+  barWidth,
+  SkeletonBar,
+  SkeletonStatus,
+} from "../../components/Skeleton";
 import { useI18n } from "../../i18n/I18nProvider";
 import type { NotificationItem } from "../../types/api";
 import { formatDateTime } from "../../utils/formatDate";
@@ -60,7 +65,17 @@ export function NotificationsMenu({
             </button>
           </div>
           <div className="dropdown-divider" />
-          {notifications.notifications.length ? (
+          {!notifications.loaded ? (
+            <SkeletonStatus label={t("loadingNotifications")}>
+              {[0, 1, 2].map((index) => (
+                <div className="dropdown-item notification-entry" key={index}>
+                  <SkeletonBar width={barWidth(index, 70)} />
+                  <SkeletonBar width={barWidth(index + 1, 90)} />
+                  <SkeletonBar className="mb-0" width="35%" />
+                </div>
+              ))}
+            </SkeletonStatus>
+          ) : notifications.notifications.length ? (
             notifications.notifications.map((notification) => (
               <NotificationEntry
                 key={notification.id}

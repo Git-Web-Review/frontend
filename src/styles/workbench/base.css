@@ -193,3 +193,13 @@ table th {
   height: 0.75rem;
   vertical-align: middle;
 }
+
+.skeleton-input {
+  display: block;
+  height: 31px;
+  border-radius: var(--radius-md, 4px);
+}
+
+.skeleton-textarea {
+  height: 92px;
+}

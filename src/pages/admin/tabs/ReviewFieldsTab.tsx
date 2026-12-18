@@ -30,7 +30,7 @@ export function ReviewFieldsTab() {
     name: "",
     type: "TEXT",
   });
-  const [loadingReviewFields, setLoadingReviewFields] = useState(false);
+  const [loadingReviewFields, setLoadingReviewFields] = useState(true);
   const [savingReviewField, setSavingReviewField] = useState(false);
   const [updatingReviewFieldId, setUpdatingReviewFieldId] = useState<
     string | null

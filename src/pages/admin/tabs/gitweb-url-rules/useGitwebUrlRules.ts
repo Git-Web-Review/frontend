@@ -26,7 +26,7 @@ export function useGitwebUrlRules() {
   const [newRule, setNewRule] = useState<GitwebUrlRuleDraft>(
     emptyGitwebUrlRuleDraft,
   );
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [updatingRuleId, setUpdatingRuleId] = useState<string | null>(null);
   const [deletingRuleId, setDeletingRuleId] = useState<string | null>(null);

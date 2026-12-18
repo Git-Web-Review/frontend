@@ -31,7 +31,7 @@ export function useServiceAccounts() {
   const { showToast } = useToast();
   const [accounts, setAccounts] = useState<ServiceAccount[]>([]);
   const [form, setForm] = useState(emptyServiceAccountForm);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [avatarVersion, setAvatarVersion] = useState(0);
   const [pendingId, setPendingId] = useState<string | null>(null);

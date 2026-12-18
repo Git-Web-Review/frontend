@@ -14,7 +14,7 @@ export function AdminsTab() {
   const { showToast } = useToast();
   const [admins, setAdmins] = useState<AdminGrant[]>([]);
   const [email, setEmail] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [removingEmail, setRemovingEmail] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState("");

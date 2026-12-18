@@ -321,6 +321,8 @@
     "loadingReviews": "Loading reviews...",
     "loadingSnippets": "Loading snippets...",
     "loadingSnippet": "Loading snippet...",
+    "loadingSettings": "Loading settings...",
+    "loadingNotifications": "Loading notifications...",
     "loadingDiff": "Loading diff...",
     "commentLineOffDiff": "Line {line}, no longer in this diff",
     "reviewNotFound": "Review not found.",

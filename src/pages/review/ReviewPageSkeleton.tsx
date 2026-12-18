@@ -1,19 +1,35 @@
 import { SkeletonBar, SkeletonStatus } from "../../components/Skeleton";
-import { GitBranchIcon } from "../../components/GitBranchIcon";
 import { useI18n } from "../../i18n/I18nProvider";
+import type { ReviewTab } from "./review-utils";
+import {
+  DiscussionTabSkeleton,
+  FilesTabSkeleton,
+  OverviewTabSkeleton,
+} from "./ReviewTabSkeletons";
 
-const SOURCE_ITEMS = [
-  { icon: <i className="bi bi-box" />, label: "sourceProject" },
-  { icon: <GitBranchIcon />, label: "sourceBranch" },
-  { icon: <i className="bi bi-git" />, label: "sourceCommit" },
-  { icon: <i className="bi bi-clock-history" />, label: "gitwebFetchedAt" },
+const TABS = [
+  { id: "overview", icon: "bi-info-circle", label: "overview", count: false },
+  { id: "files", icon: "bi-file-diff", label: "filesChanged", count: true },
+  {
+    id: "comments",
+    icon: "bi-chat-square-text",
+    label: "discussion",
+    count: true,
+  },
 ] as const;
 
 /**
- * The review page with its real chrome (actions, tabs, labels) and bars in
- * place of the data, so the loaded review lands where the eye already is.
+ * The review page while it loads: the chrome of ReviewHeader (actions,
+ * title, badges, tabs) and the active tab's body, with bars for the data.
+ * The tabs already switch, so the right skeleton shows for the chosen tab.
  */
-export function ReviewPageSkeleton() {
+export function ReviewPageSkeleton({
+  activeTab,
+  onTabChange,
+}: {
+  activeTab: ReviewTab;
+  onTabChange: (tab: ReviewTab) => void;
+}) {
   const { t } = useI18n();
 
   return (
@@ -39,98 +55,33 @@ export function ReviewPageSkeleton() {
       </div>
       <div className="card-header p-0 border-bottom">
         <ul className="nav nav-tabs card-header-tabs px-3 pt-2">
-          <li className="nav-item">
-            <span className="nav-link active">
-              <i className="bi bi-info-circle me-1" />
-              {t("overview")}
-            </span>
-          </li>
-          <li className="nav-item">
-            <span className="nav-link">
-              <i className="bi bi-file-diff me-1" />
-              {t("filesChanged")}{" "}
-              <span className="skeleton skeleton-count ms-1" />
-            </span>
-          </li>
-          <li className="nav-item">
-            <span className="nav-link">
-              <i className="bi bi-chat-square-text me-1" />
-              {t("discussion")}{" "}
-              <span className="skeleton skeleton-count ms-1" />
-            </span>
-          </li>
+          {TABS.map((tab) => (
+            <li className="nav-item" key={tab.id}>
+              <button
+                className={
+                  activeTab === tab.id ? "nav-link active" : "nav-link"
+                }
+                type="button"
+                onClick={() => onTabChange(tab.id)}
+              >
+                <i className={`bi ${tab.icon} me-1`} aria-hidden="true" />
+                {t(tab.label)}
+                {tab.count ? (
+                  <span
+                    aria-hidden="true"
+                    className="skeleton skeleton-count ms-2"
+                  />
+                ) : null}
+              </button>
+            </li>
+          ))}
         </ul>
       </div>
 
       <div className="card card-info card-outline review-workbench">
-        <div className="card-body">
-          <div className="row g-4">
-            <div className="col-lg-7">
-              <dl className="review-description-summary mb-0 small">
-                <dt>{t("reviewTitle")}</dt>
-                <dd>
-                  <SkeletonBar width="70%" />
-                </dd>
-                <dt>{t("description")}</dt>
-                <dd>
-                  <SkeletonBar width="95%" />
-                  <SkeletonBar width="88%" />
-                  <SkeletonBar width="60%" />
-                </dd>
-              </dl>
-              <div className="commit-summary-grid mt-3 mb-3">
-                {SOURCE_ITEMS.map((item) => (
-                  <div className="commit-summary-item" key={item.label}>
-                    <span className="commit-summary-icon">{item.icon}</span>
-                    <span className="commit-summary-label">
-                      {t(item.label)}
-                    </span>
-                    <span className="commit-summary-value">
-                      <SkeletonBar kind="inline" width="70%" />
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
-            <div className="col-lg-5">
-              <section className="reviewer-acks mb-3">
-                <header className="reviewer-acks-header">
-                  <span className="form-label mb-0">{t("reviewerAcks")}</span>
-                </header>
-                <ul className="reviewer-acks-list">
-                  {["55%", "40%", "48%"].map((width) => (
-                    <li className="reviewer-acks-row" key={width}>
-                      <SkeletonBar kind="avatar" width="24px" />
-                      <SkeletonBar kind="inline" width={width} />
-                    </li>
-                  ))}
-                </ul>
-              </section>
-              <div className="mb-3">
-                <span className="form-label d-block">{t("owner")}</span>
-                <SkeletonBar kind="pill" width="160px" />
-              </div>
-              <div className="mb-3">
-                <span className="form-label d-block">{t("reviewers")}</span>
-                <SkeletonBar kind="btn" width="100%" />
-              </div>
-            </div>
-          </div>
-          <div className="mt-4">
-            <h5 className="mb-2">
-              <i className="bi bi-chat-left-text me-2" />
-              {t("reviewComments")}
-            </h5>
-            <div className="border rounded p-3">
-              <div className="d-flex align-items-center gap-2 mb-2">
-                <SkeletonBar kind="avatar" width="24px" />
-                <SkeletonBar kind="inline" width="30%" />
-              </div>
-              <SkeletonBar width="80%" />
-              <SkeletonBar width="50%" />
-            </div>
-          </div>
-        </div>
+        {activeTab === "overview" ? <OverviewTabSkeleton /> : null}
+        {activeTab === "files" ? <FilesTabSkeleton /> : null}
+        {activeTab === "comments" ? <DiscussionTabSkeleton /> : null}
       </div>
     </SkeletonStatus>
   );

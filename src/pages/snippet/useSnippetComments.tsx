@@ -31,6 +31,8 @@ export function useSnippetComments(snippetId: string, ownerId: string) {
   const confirm = useConfirm();
   const expansion = useThreadExpansion();
   const [comments, setComments] = useState<SnippetComment[]>([]);
+  // False until the first answer, so the page waits instead of showing none.
+  const [loaded, setLoaded] = useState(false);
   const [target, setTarget] = useState<CommentTarget | null>(null);
   const [draft, setDraft] = useState("");
   const [savingNew, setSavingNew] = useState(false);
@@ -47,7 +49,12 @@ export function useSnippetComments(snippetId: string, ownerId: string) {
   };
 
   useEffect(() => {
-    reload().catch((error: unknown) => showToast(errorText(error, t), "danger"));
+    if (!idToken) {
+      return;
+    }
+    reload()
+      .catch((error: unknown) => showToast(errorText(error, t), "danger"))
+      .finally(() => setLoaded(true));
   }, [idToken, snippetId]);
 
   // Someone else changed a thread: their change shows without a refresh.
@@ -241,6 +248,7 @@ export function useSnippetComments(snippetId: string, ownerId: string) {
     ) : null;
 
   return {
+    loaded,
     threads,
     target,
     toggleComment,

@@ -321,6 +321,8 @@
     "loadingReviews": "Chargement des reviews...",
     "loadingSnippets": "Chargement des snippets...",
     "loadingSnippet": "Chargement du snippet...",
+    "loadingSettings": "Chargement des réglages...",
+    "loadingNotifications": "Chargement des notifications...",
     "loadingDiff": "Chargement du diff...",
     "commentLineOffDiff": "Ligne {line}, plus dans ce diff",
     "reviewNotFound": "Review introuvable.",

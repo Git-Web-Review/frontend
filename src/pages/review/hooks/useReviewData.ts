@@ -33,7 +33,10 @@ export function useReviewData(
   >([]);
   const [reviewFieldDefs, setReviewFieldDefs] = useState<ReviewField[]>([]);
   const [reviewComments, setReviewComments] = useState<ReviewComment[]>([]);
-  const [loadingReview, setLoadingReview] = useState(true);
+  const [loadingReview, setLoadingReview] = useState(false);
+  // False until the first review, comments, fields and link rules have all
+  // answered: the page then renders whole, never with a false "no comments".
+  const [loaded, setLoaded] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
 
   const reportError = (error: unknown) => setErrorMessage(errorText(error, t));
@@ -120,10 +123,15 @@ export function useReviewData(
   };
 
   useEffect(() => {
-    void loadReview();
-    void loadCommitLogLinkRules();
-    void loadReviewFieldDefs();
-    void loadReviewComments();
+    if (!idToken) {
+      return;
+    }
+    void Promise.allSettled([
+      loadReview(),
+      loadCommitLogLinkRules(),
+      loadReviewFieldDefs(),
+      loadReviewComments(),
+    ]).then(() => setLoaded(true));
   }, [idToken, reviewId]);
 
   useEffect(() => {
@@ -166,6 +174,7 @@ export function useReviewData(
     reviewComments,
     setReviewComments,
     loadingReview,
+    loaded,
     errorMessage,
     setErrorMessage,
     reportError,

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { ApiClientError, apiRequest } from "../../api/client";
 import { useAuth } from "../../auth/AuthProvider";
+import { SkeletonFormCard } from "../../components/Skeleton";
 import { useI18n } from "../../i18n/I18nProvider";
 import type { CurrentUser, GlobalSettings } from "../../types/api";
 import { AdminsTab } from "./tabs/AdminsTab";
@@ -87,7 +88,11 @@ export function AdminPage() {
     { id: "users", label: t("users"), icon: "bi-person-lines-fill" },
     { id: "admins", label: t("admins"), icon: "bi-people" },
     { id: "linkRules", label: t("commitLogLinkRules"), icon: "bi-link-45deg" },
-    { id: "snippetLinkRules", label: t("snippetLinkRules"), icon: "bi-file-diff" },
+    {
+      id: "snippetLinkRules",
+      label: t("snippetLinkRules"),
+      icon: "bi-file-diff",
+    },
     { id: "gitwebUrlRules", label: t("gitwebUrlRules"), icon: "bi-git" },
     {
       id: "reviewFields",
@@ -112,6 +117,20 @@ export function AdminPage() {
     { id: "crons", label: t("cronJobs"), icon: "bi-clock-history" },
   ];
 
+  /** Cards of a settings tab while the settings load: real titles, bars. */
+  const settingsSkeleton = (cards: { title: string; fields: number }[]) =>
+    settingsError
+      ? null
+      : cards.map((card) => (
+          <div className="col-12" key={card.title}>
+            <SkeletonFormCard
+              fields={card.fields}
+              label={t("loadingSettings")}
+              title={card.title}
+            />
+          </div>
+        ));
+
   const renderActiveTab = () => {
     switch (activeTab) {
       case "domains":
@@ -123,7 +142,12 @@ export function AdminPage() {
             loadingSettings={loadingSettings}
             onReload={loadGlobalSettings}
           />
-        ) : null;
+        ) : (
+          settingsSkeleton([
+            { title: t("allowedDomains"), fields: 1 },
+            { title: t("appBranding"), fields: 2 },
+          ])
+        );
       case "notifications":
         return <NotificationsTab />;
       case "users":
@@ -157,7 +181,9 @@ export function AdminPage() {
             loadingSettings={loadingSettings}
             onReload={loadGlobalSettings}
           />
-        ) : null;
+        ) : (
+          settingsSkeleton([{ title: t("cronJobs"), fields: 4 }])
+        );
     }
   };
 

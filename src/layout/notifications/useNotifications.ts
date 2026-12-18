@@ -86,17 +86,24 @@ export function useNotifications() {
   const { t } = useI18n();
   const location = useLocation();
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
+  // False until the first page answers: the menu then shows placeholders,
+  // not a false "no notifications".
+  const [loaded, setLoaded] = useState(false);
 
   const loadNotifications = async () => {
     if (!idToken) {
       return;
     }
 
-    const page = await apiRequest<NotificationPage>(
-      "/notifications?page=1&pageSize=50",
-      idToken,
-    );
-    setNotifications(page.items);
+    try {
+      const page = await apiRequest<NotificationPage>(
+        "/notifications?page=1&pageSize=50",
+        idToken,
+      );
+      setNotifications(page.items);
+    } finally {
+      setLoaded(true);
+    }
   };
 
   const markSeen = async (notificationIds: string[]) => {
@@ -182,6 +189,7 @@ export function useNotifications() {
   };
 
   return {
+    loaded,
     notifications,
     unreadCount: notifications.filter((notification) => !notification.seen)
       .length,
