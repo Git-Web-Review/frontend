@@ -143,7 +143,11 @@
   border-radius: 2px;
 }
 
-/* Snapshot: line numbers do not link anywhere. */
-.snapshot-view .diff-line-number-link {
+.snippet-description {
+  white-space: pre-wrap;
+}
+
+/* Snippet: line numbers do not link anywhere. */
+.snippet-view .diff-line-number-link {
   pointer-events: none;
 }

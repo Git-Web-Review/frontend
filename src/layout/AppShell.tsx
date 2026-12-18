@@ -12,13 +12,13 @@ type AppShellProps = {
   children: ReactNode;
 };
 
-type AppView = "review" | "snapshot" | "settings" | "admin" | "dashboard";
+type AppView = "review" | "snippet" | "settings" | "admin" | "dashboard";
 
 const viewFromPath = (pathname: string): AppView =>
   pathname.startsWith("/review")
     ? "review"
-    : pathname.startsWith("/snapshot")
-      ? "snapshot"
+    : pathname.startsWith("/snippet")
+      ? "snippet"
       : pathname.startsWith("/settings")
       ? "settings"
       : pathname.startsWith("/admin")
@@ -28,7 +28,7 @@ const viewFromPath = (pathname: string): AppView =>
 const viewKickerKeys = {
   dashboard: "kickerReviews",
   review: "kickerReviewDetails",
-  snapshot: "kickerSnapshot",
+  snippet: "kickerSnippet",
   settings: "kickerAccount",
   admin: "kickerAdministration",
 } as const;
@@ -36,7 +36,7 @@ const viewKickerKeys = {
 const viewTitleKeys = {
   dashboard: "dashboard",
   review: "reviewDetails",
-  snapshot: "snapshot",
+  snippet: "snippet",
   settings: "settings",
   admin: "admin",
 } as const;

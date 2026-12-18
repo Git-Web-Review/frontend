@@ -7,8 +7,14 @@ import { DashboardPage } from "./pages/dashboard/DashboardPage";
 import { LoginPage } from "./pages/LoginPage";
 import { ReviewPage } from "./pages/review/ReviewPage";
 import { SettingsPage } from "./pages/SettingsPage";
-import { SnapshotsPage } from "./pages/snapshot/SnapshotsPage";
-import { SnapshotViewPage } from "./pages/snapshot/SnapshotViewPage";
+import { SnippetsPage } from "./pages/snippet/SnippetsPage";
+import { SnippetViewPage } from "./pages/snippet/SnippetViewPage";
+
+/** Links shared before snapshots were renamed snippets. */
+function OldSnapshotLink() {
+  const { snippetId = "" } = useParams();
+  return <Navigate to={`/snippet/${snippetId}`} replace />;
+}
 
 function ReviewIndexPage() {
   const { t } = useI18n();
@@ -56,8 +62,9 @@ export function App() {
         <Route path="/dashboard" element={<DashboardPage />} />
         <Route path="/review" element={<ReviewIndexPage />} />
         <Route path="/review/:reviewId" element={<ReviewRoute />} />
-        <Route path="/snapshot" element={<SnapshotsPage />} />
-        <Route path="/snapshot/:snapshotId" element={<SnapshotViewPage />} />
+        <Route path="/snippet" element={<SnippetsPage />} />
+        <Route path="/snippet/:snippetId" element={<SnippetViewPage />} />
+        <Route path="/snapshot/:snippetId?" element={<OldSnapshotLink />} />
         <Route path="/settings" element={<SettingsPage />} />
         <Route path="/admin" element={<AdminPage />} />
         <Route path="*" element={<Navigate to="/dashboard" replace />} />

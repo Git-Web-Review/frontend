@@ -3,24 +3,24 @@ import { useI18n } from "../../i18n/I18nProvider";
 import { useCloseMenusOnOutsideClick } from "../../utils/useCloseMenusOnOutsideClick";
 import { CommitFileList } from "../review/CommitFileList";
 import { CommentSlotsContext } from "../review/DiffFileLines";
-import type { SnapshotCommit } from "./parse-snapshot";
-import { SnapshotFileCard } from "./SnapshotFileCard";
-import type { SnapshotComments } from "./useSnapshotComments";
+import type { SnippetCommit } from "./parse-snippet";
+import { SnippetFileCard } from "./SnippetFileCard";
+import type { SnippetComments } from "./useSnippetComments";
 
 const shortHash = (hash: string | null) => hash?.slice(0, 12) ?? "";
 
 /**
- * The commits of a snapshot as the review's Files tab shows them: one commit
+ * The commits of a snippet as the review's Files tab shows them: one commit
  * at a time, picked from the same dropdown, its log, its files, its diff.
  */
-export function SnapshotCommits({
+export function SnippetCommits({
   commits,
   gitwebUrl,
   comments,
 }: {
-  commits: SnapshotCommit[];
+  commits: SnippetCommit[];
   gitwebUrl: string;
-  comments: SnapshotComments;
+  comments: SnippetComments;
 }) {
   const { t } = useI18n();
   const [activeIndex, setActiveIndex] = useState(0);
@@ -32,18 +32,18 @@ export function SnapshotCommits({
   const commit = commits[activeIndex] ?? commits[0];
 
   if (!commit) {
-    return <div className="empty-state border rounded">{t("snapshotNoDiff")}</div>;
+    return <div className="empty-state border rounded">{t("snippetNoDiff")}</div>;
   }
 
   /** What comments point at: the hash, else the commit's place. */
-  const commitKey = (item: SnapshotCommit, index: number) =>
+  const commitKey = (item: SnippetCommit, index: number) =>
     item.hash ?? `#${index}`;
-  const threadCount = (item: SnapshotCommit, index: number) =>
+  const threadCount = (item: SnippetCommit, index: number) =>
     comments.threads.filter(
       (thread) => thread.commitHash === commitKey(item, index),
     ).length;
 
-  const commitLabel = (item: SnapshotCommit, index: number) => (
+  const commitLabel = (item: SnippetCommit, index: number) => (
     <>
       <span className="badge review-meta-badge flex-shrink-0">
         {index + 1}/{commits.length}
@@ -52,7 +52,7 @@ export function SnapshotCommits({
         <span className="font-monospace small flex-shrink-0">{shortHash(item.hash)}</span>
       ) : null}
       <span className="text-truncate flex-grow-1 text-start">
-        {item.subject ?? t("snapshotUntitledCommit")}
+        {item.subject ?? t("snippetUntitledCommit")}
       </span>
       {threadCount(item, index) ? (
         <span className="badge review-meta-badge flex-shrink-0" title={t("fileComments")}>
@@ -109,8 +109,8 @@ export function SnapshotCommits({
             <button
               className="btn btn-outline-secondary"
               type="button"
-              title={t("snapshotPreviousCommit")}
-              aria-label={t("snapshotPreviousCommit")}
+              title={t("snippetPreviousCommit")}
+              aria-label={t("snippetPreviousCommit")}
               disabled={activeIndex === 0}
               onClick={() => setActiveIndex(activeIndex - 1)}
             >
@@ -119,8 +119,8 @@ export function SnapshotCommits({
             <button
               className="btn btn-outline-secondary"
               type="button"
-              title={t("snapshotNextCommit")}
-              aria-label={t("snapshotNextCommit")}
+              title={t("snippetNextCommit")}
+              aria-label={t("snippetNextCommit")}
               disabled={activeIndex === commits.length - 1}
               onClick={() => setActiveIndex(activeIndex + 1)}
             >
@@ -161,9 +161,9 @@ export function SnapshotCommits({
           renderThreads: comments.renderThreads,
         }}
       >
-        <div className="snapshot-view">
+        <div className="snippet-view">
           {commit.files.map((file, index) => (
-            <SnapshotFileCard
+            <SnippetFileCard
               key={`${activeIndex}:${index}:${file.path}`}
               file={file}
               gitwebUrl={gitwebUrl}

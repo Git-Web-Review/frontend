@@ -5,12 +5,20 @@ import { useAuth } from "../../auth/AuthProvider";
 import { useI18n } from "../../i18n/I18nProvider";
 import { useConfirm } from "../../layout/ConfirmProvider";
 import { useToast } from "../../layout/ToastProvider";
-import type { SnapshotSummary } from "../../types/api";
+import type { SnippetSummary } from "../../types/api";
 import { errorText } from "../review/review-display";
-import { copyText, snapshotUrl } from "./snapshot-share";
+import { copyText, snippetUrl } from "./snippet-share";
 
-/** Copying, creating and deleting snapshots, with their toasts. */
-export function useSnapshotActions() {
+export type SnippetCreateBody = {
+  gitwebUrl?: string;
+  content?: string;
+  title?: string;
+  name?: string;
+  description?: string;
+};
+
+/** Copying, creating and deleting snippets, with their toasts. */
+export function useSnippetActions() {
   const { idToken } = useAuth();
   const { t } = useI18n();
   const { showToast } = useToast();
@@ -20,32 +28,28 @@ export function useSnapshotActions() {
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
   const copyLink = async (id: string) => {
-    const copied = await copyText(snapshotUrl(id));
+    const copied = await copyText(snippetUrl(id));
     showToast(
-      t(copied ? "snapshotLinkCopied" : "copyFailed"),
+      t(copied ? "snippetLinkCopied" : "copyFailed"),
       copied ? "success" : "danger",
     );
   };
 
-  /** Saves the snapshot, copies its link and opens it. */
-  const create = async (body: {
-    gitwebUrl?: string;
-    content?: string;
-    title?: string;
-  }) => {
+  /** Saves the snippet, copies its link and opens it. */
+  const create = async (body: SnippetCreateBody) => {
     if (!idToken) {
       return;
     }
     setCreating(true);
     try {
-      const snapshot = await apiRequest<SnapshotSummary>(
-        "/snapshots",
+      const snippet = await apiRequest<SnippetSummary>(
+        "/snippets",
         idToken,
         { method: "POST", body: JSON.stringify(body) },
       );
-      const copied = await copyText(snapshotUrl(snapshot.id));
-      showToast(t(copied ? "snapshotCreatedCopied" : "snapshotCreated"));
-      navigate(`/snapshot/${snapshot.id}`);
+      const copied = await copyText(snippetUrl(snippet.id));
+      showToast(t(copied ? "snippetCreatedCopied" : "snippetCreated"));
+      navigate(`/snippet/${snippet.id}`);
     } catch (error) {
       showToast(errorText(error, t), "danger");
     } finally {
@@ -58,8 +62,8 @@ export function useSnapshotActions() {
     if (
       !idToken ||
       !(await confirm({
-        title: t("snapshotDeleteTitle"),
-        message: t("snapshotDeleteMessage"),
+        title: t("snippetDeleteTitle"),
+        message: t("snippetDeleteMessage"),
         confirmLabel: t("confirmDelete"),
         danger: true,
       }))
@@ -68,8 +72,8 @@ export function useSnapshotActions() {
     }
     setDeletingId(id);
     try {
-      await apiRequest(`/snapshots/${id}`, idToken, { method: "DELETE" });
-      showToast(t("snapshotDeleted"));
+      await apiRequest(`/snippets/${id}`, idToken, { method: "DELETE" });
+      showToast(t("snippetDeleted"));
       return true;
     } catch (error) {
       showToast(errorText(error, t), "danger");

@@ -5,13 +5,13 @@ import { diffAnchorId, targetKey } from "../review/comment-threads";
 import { DiffFileLines } from "../review/DiffFileLines";
 import { languageForPath } from "../review/diff-highlight";
 import type { CommentTarget } from "../review/review-utils";
-import { sameTarget } from "./snapshot-threads";
-import type { SnapshotComments } from "./useSnapshotComments";
+import { sameTarget } from "./snippet-threads";
+import type { SnippetComments } from "./useSnippetComments";
 
 const ignore = () => {};
 
-/** One file of a snapshot: the review's diff card, with its comments. */
-export function SnapshotFileCard({
+/** One file of a snippet: the review's diff card, with its comments. */
+export function SnippetFileCard({
   file,
   gitwebUrl,
   commitKey,
@@ -21,7 +21,7 @@ export function SnapshotFileCard({
   gitwebUrl: string;
   /** The commit's hash, or `#<index>` for a pasted commit without one. */
   commitKey: string;
-  comments: SnapshotComments;
+  comments: SnippetComments;
 }) {
   const { t } = useI18n();
   const [expanded, setExpanded] = useState(true);

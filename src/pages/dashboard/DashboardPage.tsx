@@ -206,13 +206,13 @@ export function DashboardPage() {
                   className="btn btn-outline-secondary d-inline-flex align-items-center gap-2"
                   to={
                     create.gitwebUrl.trim()
-                      ? `/snapshot?url=${encodeURIComponent(create.gitwebUrl.trim())}`
-                      : "/snapshot"
+                      ? `/snippet?url=${encodeURIComponent(create.gitwebUrl.trim())}`
+                      : "/snippet"
                   }
-                  title={t("snapshotHint")}
+                  title={t("snippetHint")}
                 >
                   <i className="bi bi-eye" aria-hidden="true" />
-                  {t("snapshot")}
+                  {t("snippet")}
                 </Link>
               </div>
             </div>

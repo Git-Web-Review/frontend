@@ -487,9 +487,13 @@ export type ReviewDashboard = {
   projects: ReviewDashboardProjectPage[];
 };
 
-export type SnapshotSummary = {
+export type SnippetSummary = {
   id: string;
+  /** Derived from the content: the commit's title, or the branch. */
   title: string;
+  /** Given by the author; shown instead of `title` when set. */
+  name: string | null;
+  description: string | null;
   gitwebUrl: string | null;
   sourceProject: string | null;
   sourceBranch: string | null;
@@ -499,13 +503,13 @@ export type SnapshotSummary = {
   expiresAt: string;
 };
 
-export type Snapshot = SnapshotSummary & {
-  /** `git log -p` style text, read with `parseSnapshot`. */
+export type Snippet = SnippetSummary & {
+  /** `git log -p` style text, read with `parseSnippet`. */
   content: string;
 };
 
-/** One message of a snapshot thread; `commentId` is the thread. */
-export type SnapshotComment = {
+/** One message of a snippet thread; `commentId` is the thread. */
+export type SnippetComment = {
   id: string;
   commentId: string;
   commitHash: string | null;

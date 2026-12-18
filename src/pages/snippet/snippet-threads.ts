@@ -1,13 +1,13 @@
-import type { SnapshotComment } from "../../types/api";
+import type { SnippetComment } from "../../types/api";
 import type { CommentTarget, ReviewCommentThread } from "../review/review-utils";
 
 /**
- * Snapshot messages as the review's threads, so the review's comment
+ * Snippet messages as the review's threads, so the review's comment
  * components render them unchanged. Threads are numbered in order.
  */
-export function snapshotThreads(
-  snapshotId: string,
-  comments: SnapshotComment[],
+export function snippetThreads(
+  snippetId: string,
+  comments: SnippetComment[],
 ): ReviewCommentThread[] {
   const threads = new Map<string, ReviewCommentThread>();
   for (const comment of comments) {
@@ -16,7 +16,7 @@ export function snapshotThreads(
       ({
         commentId: comment.commentId,
         commentNumber: threads.size + 1,
-        reviewId: snapshotId,
+        reviewId: snippetId,
         commitHash: comment.commitHash,
         filePath: comment.filePath,
         lineNumber: comment.lineNumber,
@@ -30,7 +30,7 @@ export function snapshotThreads(
     thread.messages.push({
       ...comment,
       commentNumber: thread.commentNumber,
-      reviewId: snapshotId,
+      reviewId: snippetId,
       mentions: [],
     });
     threads.set(comment.commentId, thread);

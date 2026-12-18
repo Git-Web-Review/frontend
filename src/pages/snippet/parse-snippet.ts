@@ -1,7 +1,7 @@
 import type { ReviewDiffFile } from "../../types/api";
 
-/** One commit of a snapshot: what precedes its diff, then its files. */
-export type SnapshotCommit = {
+/** One commit of a snippet: what precedes its diff, then its files. */
+export type SnippetCommit = {
   hash: string | null;
   /** The first line of its message, `null` for a bare diff. */
   subject: string | null;
@@ -77,7 +77,7 @@ const subjectOf = (header: string) =>
   header.match(/^ {4}(\S.*)$/m)?.[1]?.trim() ??
   null;
 
-const parseCommit = (text: string): SnapshotCommit => {
+const parseCommit = (text: string): SnippetCommit => {
   const hash = text.match(/^(?:commit|From) ([0-9a-f]{7,40})\b/)?.[1] ?? null;
   const start = text.search(diffStart);
   if (start === -1) {
@@ -106,15 +106,15 @@ const parseCommit = (text: string): SnapshotCommit => {
  * The commits of pasted text: `git show`, `git log -p`, `git format-patch`
  * mails, or a bare diff.
  */
-export const parseSnapshot = (text: string): SnapshotCommit[] =>
+export const parseSnippet = (text: string): SnippetCommit[] =>
   text
     .replace(/\r\n/g, "\n")
     .split(commitStart)
     .filter((chunk) => chunk.trim())
     .map(parseCommit);
 
-/** What a snapshot is called: its commit, its first commit, or its files. */
-export const snapshotTitle = (commits: SnapshotCommit[]) => {
+/** What a snippet is called: its commit, its first commit, or its files. */
+export const snippetTitle = (commits: SnippetCommit[]) => {
   const subject = commits.find((commit) => commit.subject)?.subject;
   if (subject) {
     return commits.length > 1 ? `${subject} (+${commits.length - 1})` : subject;

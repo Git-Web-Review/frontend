@@ -3,18 +3,18 @@ import { Link } from "react-router-dom";
 import { DateTimeText } from "../../components/DateTimeText";
 import { GitBranchIcon } from "../../components/GitBranchIcon";
 import { useI18n } from "../../i18n/I18nProvider";
-import type { SnapshotSummary } from "../../types/api";
+import type { SnippetSummary } from "../../types/api";
 import { projectName } from "../../utils/projectName";
 import { useCloseMenusOnOutsideClick } from "../../utils/useCloseMenusOnOutsideClick";
 
-/** A row of "My snapshots", laid out as a dashboard review row. */
-export function SnapshotListItem({
-  snapshot,
+/** A row of "My snippets", laid out as a dashboard review row. */
+export function SnippetListItem({
+  snippet,
   deleting,
   onCopy,
   onDelete,
 }: {
-  snapshot: SnapshotSummary;
+  snippet: SnippetSummary;
   deleting: boolean;
   onCopy: () => void;
   onDelete: () => void;
@@ -28,31 +28,31 @@ export function SnapshotListItem({
 
   return (
     <div className="list-group-item review-list-item">
-      <Link className="review-row" to={`/snapshot/${snapshot.id}`}>
+      <Link className="review-row" to={`/snippet/${snippet.id}`}>
         <div className="review-row-main">
-          <span className="review-row-title text-break">{snapshot.title}</span>
+          <span className="review-row-title text-break">{snippet.name ?? snippet.title}</span>
           <div className="review-row-meta">
-            {snapshot.gitwebUrl ? (
+            {snippet.gitwebUrl ? (
               <>
-                {snapshot.sourceProject ? (
-                  <span className="review-repo-badge" title={snapshot.sourceProject}>
+                {snippet.sourceProject ? (
+                  <span className="review-repo-badge" title={snippet.sourceProject}>
                     <i className="bi bi-folder2-open" aria-hidden="true" />
                     <span className="review-repo-name">
-                      {projectName(snapshot.sourceProject)}
+                      {projectName(snippet.sourceProject)}
                     </span>
                   </span>
                 ) : null}
-                {snapshot.sourceBranch ? (
+                {snippet.sourceBranch ? (
                   <span className="badge review-meta-badge">
                     <GitBranchIcon className="me-1" />
-                    <span className="font-monospace">{snapshot.sourceBranch}</span>
+                    <span className="font-monospace">{snippet.sourceBranch}</span>
                   </span>
                 ) : null}
               </>
             ) : (
               <span className="badge review-meta-badge">
                 <i className="bi bi-clipboard me-1" aria-hidden="true" />
-                {t("snapshotPasted")}
+                {t("snippetPasted")}
               </span>
             )}
           </div>
@@ -60,8 +60,8 @@ export function SnapshotListItem({
             <DateTimeText
               className="review-row-updated"
               icon="bi-clock-history"
-              label={t("snapshotCreatedAt")}
-              value={snapshot.createdAt}
+              label={t("snippetCreatedAt")}
+              value={snippet.createdAt}
             />
           </div>
         </div>
@@ -69,8 +69,8 @@ export function SnapshotListItem({
           <DateTimeText
             className="review-row-updated"
             icon="bi-hourglass-split"
-            label={t("snapshotExpiresAt")}
-            value={snapshot.expiresAt}
+            label={t("snippetExpiresAt")}
+            value={snippet.expiresAt}
           />
         </div>
       </Link>
@@ -95,7 +95,7 @@ export function SnapshotListItem({
               }}
             >
               <i className="bi bi-share" aria-hidden="true" />
-              {t("snapshotCopyLink")}
+              {t("snippetCopyLink")}
             </button>
             <button
               className="dropdown-item text-danger d-flex align-items-center gap-2"
@@ -111,7 +111,7 @@ export function SnapshotListItem({
               ) : (
                 <i className="bi bi-trash" aria-hidden="true" />
               )}
-              {t("snapshotDelete")}
+              {t("snippetDelete")}
             </button>
           </div>
         ) : null}

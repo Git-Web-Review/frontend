@@ -4,7 +4,7 @@ import { useAuth } from "../../auth/AuthProvider";
 import { useI18n } from "../../i18n/I18nProvider";
 import { useConfirm } from "../../layout/ConfirmProvider";
 import { useToast } from "../../layout/ToastProvider";
-import type { ReviewComment, SnapshotComment } from "../../types/api";
+import type { ReviewComment, SnippetComment } from "../../types/api";
 import type { CommentMessageActions } from "../review/CommentMessages";
 import { CommentReplyForm } from "../review/CommentReplyForm";
 import { useStableCallback } from "../review/DiffFileLines";
@@ -14,19 +14,19 @@ import { InlineCommentThreads } from "../review/InlineCommentThreads";
 import { MarkdownView } from "../review/MarkdownView";
 import { errorText, reviewUserSummaryOf, userLabel } from "../review/review-display";
 import type { CommentTarget, ReviewCommentThread } from "../review/review-utils";
-import { sameTarget, snapshotThreads } from "./snapshot-threads";
+import { sameTarget, snippetThreads } from "./snippet-threads";
 
 /**
- * The threads of a snapshot and everything the review's comment components
+ * The threads of a snippet and everything the review's comment components
  * need to show and change them.
  */
-export function useSnapshotComments(snapshotId: string, ownerId: string) {
+export function useSnippetComments(snippetId: string, ownerId: string) {
   const { idToken, currentUser } = useAuth();
   const { t } = useI18n();
   const { showToast } = useToast();
   const confirm = useConfirm();
   const expansion = useThreadExpansion();
-  const [comments, setComments] = useState<SnapshotComment[]>([]);
+  const [comments, setComments] = useState<SnippetComment[]>([]);
   const [target, setTarget] = useState<CommentTarget | null>(null);
   const [draft, setDraft] = useState("");
   const [savingNew, setSavingNew] = useState(false);
@@ -34,17 +34,17 @@ export function useSnapshotComments(snapshotId: string, ownerId: string) {
   const [savingIds, setSavingIds] = useState<string[]>([]);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editDraft, setEditDraft] = useState("");
-  const base = `/snapshots/${snapshotId}/comments`;
+  const base = `/snippets/${snippetId}/comments`;
 
   const reload = async () => {
     if (idToken) {
-      setComments(await apiRequest<SnapshotComment[]>(base, idToken));
+      setComments(await apiRequest<SnippetComment[]>(base, idToken));
     }
   };
 
   useEffect(() => {
     reload().catch((error: unknown) => showToast(errorText(error, t), "danger"));
-  }, [idToken, snapshotId]);
+  }, [idToken, snippetId]);
 
   /** Runs a change under a saving flag, then reloads the threads. */
   const run = async (key: string, change: (token: string) => Promise<unknown>) => {
@@ -65,8 +65,8 @@ export function useSnapshotComments(snapshotId: string, ownerId: string) {
   };
 
   const threads = useMemo(
-    () => snapshotThreads(snapshotId, comments),
-    [snapshotId, comments],
+    () => snippetThreads(snippetId, comments),
+    [snippetId, comments],
   );
 
   const toggleComment = useStableCallback((next: CommentTarget) => {
@@ -163,8 +163,8 @@ export function useSnapshotComments(snapshotId: string, ownerId: string) {
       const isRoot = comment.id === comment.commentId;
       if (
         await confirm({
-          title: t(isRoot ? "snapshotDeleteThreadTitle" : "confirmDeleteCommentTitle"),
-          message: t(isRoot ? "snapshotDeleteThreadMessage" : "confirmDeleteCommentMessage"),
+          title: t(isRoot ? "snippetDeleteThreadTitle" : "confirmDeleteCommentTitle"),
+          message: t(isRoot ? "snippetDeleteThreadMessage" : "confirmDeleteCommentMessage"),
           confirmLabel: t("confirmDelete"),
           danger: true,
         })
@@ -235,4 +235,4 @@ export function useSnapshotComments(snapshotId: string, ownerId: string) {
   };
 }
 
-export type SnapshotComments = ReturnType<typeof useSnapshotComments>;
+export type SnippetComments = ReturnType<typeof useSnippetComments>;

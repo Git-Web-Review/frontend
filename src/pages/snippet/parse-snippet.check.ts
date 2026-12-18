@@ -1,7 +1,7 @@
 /// <reference types="node" />
-// Run: node src/pages/snapshot/parse-snapshot.check.ts
+// Run: node src/pages/snippet/parse-snippet.check.ts
 import assert from "node:assert/strict";
-import { parseSnapshot, snapshotTitle } from "./parse-snapshot.ts";
+import { parseSnippet, snippetTitle } from "./parse-snippet.ts";
 
 const gitShow = `commit ${"a".repeat(40)}
 Author: A <a@x>
@@ -38,12 +38,12 @@ new file mode 100644
 2.43.0
 `;
 
-const [show, mail] = parseSnapshot(gitShow + formatPatch);
+const [show, mail] = parseSnippet(gitShow + formatPatch);
 assert.match(show!.header, /fix: thing/);
 assert.equal(show!.subject, "fix: thing");
 assert.equal(show!.hash, "a".repeat(40));
 assert.equal(mail!.subject, "add file");
-assert.equal(snapshotTitle([show!, mail!]), "fix: thing (+1)");
+assert.equal(snippetTitle([show!, mail!]), "fix: thing (+1)");
 assert.deepEqual(
   show!.files.map((f) => [f.path, f.oldPath, f.status, f.additions, f.deletions]),
   [
@@ -56,11 +56,11 @@ assert.equal(mail!.files[0]!.status, "ADDED");
 assert.equal(mail!.files[0]!.additions, 1);
 assert.doesNotMatch(mail!.files[0]!.patch, /2\.43/);
 
-const [plain] = parseSnapshot(
+const [plain] = parseSnippet(
   "--- a/p.c\t2024\n+++ b/p.c\t2024\n@@ -1 +1 @@\n-a\n+b\n--- q\n+++ q\n@@ -1 +1 @@\n-c\n+d\n",
 );
 assert.equal(plain!.header, "");
 assert.deepEqual(plain!.files.map((f) => f.path), ["p.c", "q"]);
 assert.equal(plain!.subject, null);
-assert.equal(snapshotTitle([plain!]), "p.c (+1)");
-console.log("parse-snapshot: ok");
+assert.equal(snippetTitle([plain!]), "p.c (+1)");
+console.log("parse-snippet: ok");

@@ -1,6 +1,6 @@
-/** The link to share a snapshot. */
-export const snapshotUrl = (id: string) =>
-  new URL(`/snapshot/${id}`, window.location.origin).toString();
+/** The link to share a snippet. */
+export const snippetUrl = (id: string) =>
+  new URL(`/snippet/${id}`, window.location.origin).toString();
 
 /**
  * Copies text, falling back to a hidden selection where the clipboard API is
