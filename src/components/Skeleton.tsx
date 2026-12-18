@@ -18,7 +18,7 @@ function SkeletonStatus({
   children: ReactNode;
 }) {
   return (
-    <div aria-busy="true" className={className} role="status">
+    <div aria-busy="true" className={`w-100 ${className ?? ""}`} role="status">
       <span className="visually-hidden">{label}</span>
       <div aria-hidden="true">{children}</div>
     </div>
@@ -93,7 +93,7 @@ export function SkeletonCard({
 }) {
   return (
     <div className="card">
-      <div className="card-header border-bottom-0" aria-hidden="true">
+      <div className="card-header border-bottom-0 p-3 pb-0" aria-hidden="true">
         <span className="skeleton skeleton-title w-50" />
         <span className="skeleton skeleton-line mb-0 w-25" />
       </div>
