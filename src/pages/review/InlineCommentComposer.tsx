@@ -2,7 +2,7 @@ import { useState, type ReactNode } from "react";
 import { useI18n } from "../../i18n/I18nProvider";
 import { MentionTextarea } from "./MentionTextarea";
 
-/** The comment being written, or its rendered markdown: one at a time. */
+/** The comment being written, with its rendered markdown beside it on demand. */
 export function InlineCommentComposer({
   draft,
   saving,
@@ -28,36 +28,40 @@ export function InlineCommentComposer({
 }) {
   const { t } = useI18n();
   const [previewing, setPreviewing] = useState(false);
+  // `draft` only follows once typing pauses; the preview tracks each keystroke.
+  const [liveDraft, setLiveDraft] = useState(draft);
 
   return (
     <div className="diff-inline-comment-panel">
       <div className="diff-inline-comment-editor">
-        {previewing ? (
-          <div className="diff-inline-comment-preview markdown-body">
-            {draft.trim() ? renderMarkdown(draft) : labels.previewEmpty}
-          </div>
-        ) : (
+        <div className="diff-inline-comment-split">
           <MentionTextarea
             className="form-control"
             rows={4}
             value={draft}
             onChange={onDraftChange}
+            onLiveChange={setLiveDraft}
             placeholder={labels.placeholder}
           />
-        )}
+          {previewing ? (
+            <div className="diff-inline-comment-preview markdown-body">
+              {liveDraft.trim()
+                ? renderMarkdown(liveDraft)
+                : labels.previewEmpty}
+            </div>
+          ) : null}
+        </div>
         <div className="diff-inline-comment-actions">
           <button
             aria-pressed={previewing}
-            className="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1 me-auto"
+            className={`btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1 me-auto${
+              previewing ? " active" : ""
+            }`}
             type="button"
-            title={t(previewing ? "commentEdit" : "commentPreview")}
             onClick={() => setPreviewing((value) => !value)}
           >
-            <i
-              className={`bi ${previewing ? "bi-pencil" : "bi-eye"}`}
-              aria-hidden="true"
-            />
-            {t(previewing ? "commentEdit" : "commentPreview")}
+            <i className="bi bi-layout-split" aria-hidden="true" />
+            {t("commentPreview")}
           </button>
           <button
             className="btn btn-outline-secondary btn-sm"

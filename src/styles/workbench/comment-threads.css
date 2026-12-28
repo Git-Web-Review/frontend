@@ -161,6 +161,24 @@
   background: var(--color-surface);
 }
 
+/* Writing and preview share the width equally, stacked when it runs short;
+   without the preview the textarea takes it all. */
+.diff-inline-comment-split {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: var(--space-3);
+}
+
+/* As tall as the preview beside it. */
+.diff-inline-comment-split textarea {
+  height: 100%;
+}
+
+.diff-inline-comment-actions .btn.active {
+  --bs-btn-active-bg: var(--color-accent-200);
+  --bs-btn-active-color: var(--color-accent-800);
+}
+
 .diff-inline-comment-preview {
   position: relative;
   padding: var(--space-3);

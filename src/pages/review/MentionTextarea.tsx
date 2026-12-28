@@ -29,6 +29,8 @@ type MentionTextareaProps = Omit<
   /** The stored message, mentions written `@<user id>`. */
   value: string;
   onChange: (value: string) => void;
+  /** Called on every keystroke, where `onChange` waits for a pause. */
+  onLiveChange?: (value: string) => void;
 };
 
 type ActiveMention = { start: number; query: string };
@@ -62,6 +64,7 @@ const userMatches = (user: ReviewUserSummary, query: string) =>
 export function MentionTextarea({
   value: committedValue,
   onChange: commitChange,
+  onLiveChange,
   onKeyDown,
   onBlur,
   ...textareaProps
@@ -103,6 +106,8 @@ export function MentionTextarea({
       setValue(committedValue);
     }
   }, [committedValue]);
+
+  useEffect(() => onLiveChange?.(value), [value]);
 
   // Nothing typed is lost when the textarea goes away.
   useEffect(() => flush, []);
