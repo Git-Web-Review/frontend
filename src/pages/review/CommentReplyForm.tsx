@@ -1,6 +1,7 @@
 import { UserAvatar } from "../../components/UserAvatar";
 import { useI18n } from "../../i18n/I18nProvider";
 import type { ReviewUserSummary } from "../../types/api";
+import { replyAnchorId } from "./comment-drafts";
 import { MentionTextarea } from "./MentionTextarea";
 
 /**
@@ -8,6 +9,7 @@ import { MentionTextarea } from "./MentionTextarea";
  * its buttons once it has the focus.
  */
 export function CommentReplyForm({
+  commentId,
   draft,
   saving,
   currentUser,
@@ -18,6 +20,8 @@ export function CommentReplyForm({
   onSubmit,
   onSubmitAndResolve,
 }: {
+  /** The thread replied to. */
+  commentId: string;
   draft: string;
   saving: boolean;
   currentUser: ReviewUserSummary | null;
@@ -36,6 +40,7 @@ export function CommentReplyForm({
       className={`review-comment-reply${compact ? " is-compact" : ""}${
         empty ? "" : " has-draft"
       }`}
+      id={replyAnchorId(commentId)}
     >
       {currentUser ? (
         <UserAvatar user={currentUser} idToken={idToken} />

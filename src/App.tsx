@@ -31,12 +31,18 @@ function ReviewIndexPage() {
   );
 }
 
-// Keyed so moving to another review starts from that review's own state,
+// Keyed so moving to another review or snippet starts from its own state,
 // its stored comment drafts included, instead of carrying the previous one.
 function ReviewRoute() {
   const { reviewId } = useParams<{ reviewId: string }>();
 
   return <ReviewPage key={reviewId} />;
+}
+
+function SnippetRoute() {
+  const { snippetId } = useParams<{ snippetId: string }>();
+
+  return <SnippetViewPage key={snippetId} />;
 }
 
 export function App() {
@@ -63,7 +69,7 @@ export function App() {
         <Route path="/review" element={<ReviewIndexPage />} />
         <Route path="/review/:reviewId" element={<ReviewRoute />} />
         <Route path="/snippet" element={<SnippetsPage />} />
-        <Route path="/snippet/:snippetId" element={<SnippetViewPage />} />
+        <Route path="/snippet/:snippetId" element={<SnippetRoute />} />
         <Route path="/snapshot/:snippetId?" element={<OldSnapshotLink />} />
         <Route path="/settings" element={<SettingsPage />} />
         <Route path="/admin" element={<AdminPage />} />

@@ -109,6 +109,7 @@ export function useInlineComment(data: ReviewData, storedDrafts: CommentDrafts) 
     inlineCommentDraft,
     updateInlineCommentDraft,
     closeInlineComment,
+    openInlineComment: setInlineCommentTarget,
     toggleInlineComment,
     addInlineComment,
   };

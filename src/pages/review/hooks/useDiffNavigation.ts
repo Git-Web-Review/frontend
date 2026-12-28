@@ -11,10 +11,15 @@ import type {
   ReviewCommentSide,
   ReviewItem,
 } from "../../../types/api";
-import { commentAnchorId, diffAnchorId } from "../comment-threads";
+import type { DraftLocation } from "../comment-drafts";
+import {
+  commentAnchorId,
+  commentTargetCommit,
+  diffAnchorId,
+} from "../comment-threads";
+import { highlightOncePresent } from "../highlight-element";
 import type { CommentTarget, ReviewTab } from "../review-utils";
-
-const highlightClass = "diff-anchor-highlight";
+import { fileViewKey } from "./useFileViews";
 
 const diffLocationSignature = (
   commit: string,
@@ -22,32 +27,6 @@ const diffLocationSignature = (
   line: string | null,
   side: ReviewCommentSide,
 ) => `${commit}:${file ?? ""}:${line ?? ""}:${side}`;
-
-/** Scrolls an element to the middle of the screen and flashes it. */
-export const highlightElement = (element: HTMLElement) => {
-  element.scrollIntoView({ behavior: "smooth", block: "center" });
-  element.classList.add(highlightClass);
-  window.setTimeout(() => {
-    element.classList.remove(highlightClass);
-  }, 2000);
-};
-
-/** The inline comment below the middle of the screen, or the first one. */
-export const scrollToNextComment = () => {
-  const elements = [
-    ...document.querySelectorAll<HTMLElement>(".diff-inline-comment"),
-  ];
-  if (!elements.length) {
-    return;
-  }
-
-  const next =
-    elements.find(
-      (element) =>
-        element.getBoundingClientRect().top > window.innerHeight / 2 + 24,
-    ) ?? elements[0];
-  highlightElement(next);
-};
 
 /**
  * The commit shown in the Files tab, kept in the URL as `?commit=…`, the
@@ -70,9 +49,11 @@ export function useDiffNavigation({
   setExpandedFileKeys: Dispatch<SetStateAction<Record<string, boolean>>>;
 }) {
   const [activeCommitId, setActiveCommitId] = useState<string | null>(null);
-  const [pendingDiffAnchor, setPendingDiffAnchor] = useState<string | null>(
-    null,
-  );
+  // The element to scroll to, and the tab it is on.
+  const [pendingAnchor, setPendingAnchor] = useState<{
+    id: string;
+    tab: ReviewTab;
+  } | null>(null);
   const handledDiffLocationRef = useRef<string | null>(null);
   const handledCommentRef = useRef<number | null>(null);
   // Hash of a commit shown before its `?commit=` reached the URL: router
@@ -92,6 +73,15 @@ export function useDiffNavigation({
     setActiveCommitId(commit.id);
   };
 
+  const expandFile = (commitId: string, filePath: string | null) => {
+    if (filePath) {
+      setExpandedFileKeys((current) => ({
+        ...current,
+        [fileViewKey(commitId, filePath)]: true,
+      }));
+    }
+  };
+
   useEffect(() => {
     if (!review) {
       return;
@@ -109,27 +99,12 @@ export function useDiffNavigation({
   }, [review]);
 
   useEffect(() => {
-    if (!pendingDiffAnchor || activeReviewTab === "overview") {
+    if (!pendingAnchor || pendingAnchor.tab !== activeReviewTab) {
       return;
     }
 
-    // The diff of the commit may still be loading: look again on every
-    // frame, for about ten seconds.
-    let frame = 0;
-    let attempts = 0;
-    const scrollToAnchor = () => {
-      const element = document.getElementById(pendingDiffAnchor);
-      if (element) {
-        highlightElement(element);
-        setPendingDiffAnchor(null);
-      } else if (attempts++ < 600) {
-        frame = requestAnimationFrame(scrollToAnchor);
-      }
-    };
-    frame = requestAnimationFrame(scrollToAnchor);
-
-    return () => cancelAnimationFrame(frame);
-  }, [pendingDiffAnchor, activeReviewTab, activeCommitId]);
+    return highlightOncePresent(pendingAnchor.id, () => setPendingAnchor(null));
+  }, [pendingAnchor, activeReviewTab, activeCommitId]);
 
   useEffect(() => {
     if (!review || activeReviewTab !== "files") {
@@ -194,21 +169,17 @@ export function useDiffNavigation({
 
     handledDiffLocationRef.current = signature;
     setActiveCommitId(commit.id);
-    if (fileParam) {
-      setExpandedFileKeys((current) => ({
-        ...current,
-        [`${commit.id}:${fileParam}`]: true,
-      }));
-    }
+    expandFile(commit.id, fileParam);
     const parsedLine = lineParam ? Number(lineParam) : Number.NaN;
-    setPendingDiffAnchor(
-      diffAnchorId({
+    setPendingAnchor({
+      id: diffAnchorId({
         commitHash: commit.hash,
         filePath: fileParam,
         lineNumber: Number.isInteger(parsedLine) ? parsedLine : null,
         side: sideParam,
       }),
-    );
+      tab: "files",
+    });
   }, [review, searchParams, activeReviewTab, activeCommitId]);
 
   useEffect(() => {
@@ -235,12 +206,7 @@ export function useDiffNavigation({
     if (commit) {
       // Diff comment: show its commit and open its file in the Files tab.
       showCommit(commit);
-      if (comment.filePath) {
-        setExpandedFileKeys((current) => ({
-          ...current,
-          [`${commit.id}:${comment.filePath}`]: true,
-        }));
-      }
+      expandFile(commit.id, comment.filePath);
       setSearchParams(
         { tab: "files", commit: commit.hash, comment: String(commentNumber) },
         { replace: true },
@@ -251,7 +217,10 @@ export function useDiffNavigation({
         { replace: true },
       );
     }
-    setPendingDiffAnchor(commentAnchorId(commentNumber));
+    setPendingAnchor({
+      id: commentAnchorId(commentNumber),
+      tab: commit ? "files" : "comments",
+    });
   }, [review, reviewComments, searchParams]);
 
   const openDiffLocation = (target: CommentTarget) => {
@@ -274,6 +243,35 @@ export function useDiffNavigation({
     setSearchParams(params);
   };
 
+  /**
+   * Back to a message left unposted: its tab, its commit, its file. False
+   * when the page has no place for it anymore.
+   */
+  const showDraft = ({ target, thread, anchorId }: DraftLocation) => {
+    const commits = review?.commits ?? [];
+    // Threads move to a commit that replaced theirs; a composer only shows on
+    // the very commit it was opened on.
+    const commit = thread
+      ? commentTargetCommit(commits, thread)
+      : commits.find((current) => current.hash === target.commitHash);
+    if (commit) {
+      showCommit(commit);
+      expandFile(commit.id, target.filePath);
+      setSearchParams({ tab: "files", commit: commit.hash }, { replace: true });
+      setPendingAnchor({ id: anchorId, tab: "files" });
+    } else if (!target.commitHash && !target.filePath) {
+      setSearchParams({}, { replace: true });
+      setPendingAnchor({ id: anchorId, tab: "overview" });
+    } else if (thread) {
+      // Its file left the review: only the discussion still lists it.
+      setSearchParams({ tab: "comments" }, { replace: true });
+      setPendingAnchor({ id: anchorId, tab: "comments" });
+    } else {
+      return false;
+    }
+    return true;
+  };
+
   /** Shows a commit as a new history entry, without scrolling to it. */
   const selectCommit = (commitId: string) => {
     const commit = review?.commits.find((current) => current.id === commitId);
@@ -284,5 +282,5 @@ export function useDiffNavigation({
     setSearchParams({ tab: "files", commit: commit.hash });
   };
 
-  return { activeCommitId, selectCommit, openDiffLocation };
+  return { activeCommitId, selectCommit, openDiffLocation, showDraft };
 }

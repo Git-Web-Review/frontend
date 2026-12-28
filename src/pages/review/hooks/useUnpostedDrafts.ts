@@ -74,35 +74,23 @@ const collectUnpostedDrafts = (
  * load, an edit cannot be told apart from an untouched message, so it is
  * kept.
  */
-const draftsToStore = (sources: DraftSources): CommentDrafts => {
+const draftsToStore = (
+  sources: DraftSources,
+): Omit<CommentDrafts, "last"> => {
   const { inline, comments } = sources;
   const editDraft = comments.editCommentDraft;
-  const stored: CommentDrafts = {
-    newComments: Object.fromEntries(
-      Object.entries(inline.newCommentDrafts).filter(([, draft]) =>
-        draft.message.trim(),
-      ),
-    ),
-    openTargetKey: null,
-    replies: Object.fromEntries(
-      Object.entries(comments.replyDrafts).filter(([, message]) =>
-        message.trim(),
-      ),
-    ),
+  return {
+    newComments: inline.newCommentDrafts,
+    openTargetKey: inline.inlineCommentTarget
+      ? targetKey(inline.inlineCommentTarget)
+      : null,
+    replies: comments.replyDrafts,
     edit:
       comments.editingCommentId &&
-      editDraft.trim() &&
       editDraft.trim() !== editedCommentOf(sources)?.message.trim()
         ? { messageId: comments.editingCommentId, message: editDraft }
         : null,
   };
-  if (
-    inline.inlineCommentTarget &&
-    targetKey(inline.inlineCommentTarget) in stored.newComments
-  ) {
-    stored.openTargetKey = targetKey(inline.inlineCommentTarget);
-  }
-  return stored;
 };
 
 /**

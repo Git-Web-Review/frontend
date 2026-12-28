@@ -17,6 +17,7 @@ import { useCommentActions } from "./hooks/useCommentActions";
 import { useCommentRenderers } from "./hooks/useCommentRenderers";
 import { useCommitDiffs } from "./hooks/useCommitDiffs";
 import { useDiffNavigation } from "./hooks/useDiffNavigation";
+import { useDraftRestore } from "./hooks/useDraftRestore";
 import { useFileViews } from "./hooks/useFileViews";
 import { useInlineComment } from "./hooks/useInlineComment";
 import { useLastSeenAt } from "./hooks/useLastSeenAt";
@@ -158,6 +159,24 @@ export function ReviewPage() {
     [reviewComments],
   );
 
+  const cancelDraftRestore = useDraftRestore({
+    drafts: storedDrafts,
+    // Once the shown commit is settled, or it would take the URL back.
+    loaded: loaded && !!diffNavigation.activeCommitId,
+    threads: commentThreads,
+    expansion,
+    show: (location) => {
+      const shown = diffNavigation.showDraft(location);
+      if (shown && !location.thread) {
+        inline.openInlineComment(location.target);
+      }
+      if (shown && location.thread?.done) {
+        setDiscussionFilter("all");
+      }
+      return shown;
+    },
+  });
+
   const setActiveReviewTab = (tab: ReviewTab) => {
     setSearchParams(tab === "overview" ? {} : { tab });
   };
@@ -166,7 +185,10 @@ export function ReviewPage() {
     return (
       <ReviewPageSkeleton
         activeTab={activeReviewTab}
-        onTabChange={setActiveReviewTab}
+        onTabChange={(tab) => {
+          cancelDraftRestore();
+          setActiveReviewTab(tab);
+        }}
       />
     );
   }

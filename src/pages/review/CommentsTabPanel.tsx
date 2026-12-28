@@ -181,6 +181,7 @@ export function CommentsTabPanel({
             onToggleReplies={() => onToggleReplies(thread)}
             composer={
               <CommentReplyForm
+                commentId={thread.commentId}
                 draft={replyDrafts[thread.commentId] ?? ""}
                 saving={savingReplyCommentIds.includes(thread.commentId)}
                 currentUser={currentUser}

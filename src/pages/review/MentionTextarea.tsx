@@ -97,7 +97,12 @@ export function MentionTextarea({
     setValue(next);
     pendingValueRef.current = next;
     window.clearTimeout(commitTimerRef.current);
-    commitTimerRef.current = window.setTimeout(flush, commitDelayMs);
+    if (next) {
+      commitTimerRef.current = window.setTimeout(flush, commitDelayMs);
+    } else {
+      // Emptied: forgotten at once, even if the page is left right away.
+      flush();
+    }
   };
 
   // The page changed it (posted, cancelled): take its value.

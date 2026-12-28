@@ -78,6 +78,7 @@ export function useCommentRenderers({
 
   const renderReplyForm = (thread: ReviewCommentThread) => (
     <CommentReplyForm
+      commentId={thread.commentId}
       draft={comments.replyDrafts[thread.commentId] ?? ""}
       saving={comments.savingReplyCommentIds.includes(thread.commentId)}
       currentUser={currentUserSummary}

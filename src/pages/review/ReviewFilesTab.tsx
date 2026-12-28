@@ -13,12 +13,10 @@ import {
   threadCount,
 } from "./comment-threads";
 import { FilesTabPanel } from "./FilesTabPanel";
+import { scrollToNextComment } from "./highlight-element";
 import type { useCommentRenderers } from "./hooks/useCommentRenderers";
 import type { CommitDiffs } from "./hooks/useCommitDiffs";
-import {
-  scrollToNextComment,
-  type useDiffNavigation,
-} from "./hooks/useDiffNavigation";
+import type { useDiffNavigation } from "./hooks/useDiffNavigation";
 import { fileViewKey, type useFileViews } from "./hooks/useFileViews";
 import type { InlineComment } from "./hooks/useInlineComment";
 import type { useReviewStatusActions } from "./hooks/useReviewStatusActions";

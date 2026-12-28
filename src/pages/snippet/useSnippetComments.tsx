@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { apiRequest } from "../../api/client";
 import { useAuth } from "../../auth/AuthProvider";
 import {
@@ -11,7 +11,15 @@ import { useToast } from "../../layout/ToastProvider";
 import type { ReviewComment, SnippetComment } from "../../types/api";
 import type { CommentMessageActions } from "../review/CommentMessages";
 import { CommentReplyForm } from "../review/CommentReplyForm";
+import {
+  draftLocations,
+  readCommentDrafts,
+  writeCommentDrafts,
+} from "../review/comment-drafts";
+import { targetKey } from "../review/comment-threads";
 import { useStableCallback } from "../review/DiffFileLines";
+import { highlightOncePresent } from "../review/highlight-element";
+import { useDraftRestore } from "../review/hooks/useDraftRestore";
 import { useThreadExpansion } from "../review/hooks/useThreadExpansion";
 import { InlineCommentComposer } from "../review/InlineCommentComposer";
 import { InlineCommentThreads } from "../review/InlineCommentThreads";
@@ -33,13 +41,28 @@ export function useSnippetComments(snippetId: string, ownerId: string) {
   const [comments, setComments] = useState<SnippetComment[]>([]);
   // False until the first answer, so the page waits instead of showing none.
   const [loaded, setLoaded] = useState(false);
-  const [target, setTarget] = useState<CommentTarget | null>(null);
-  const [draft, setDraft] = useState("");
+  // <App> only routes here once signed in, and mounts afresh per snippet.
+  const draftOwnerId = currentUser?.id ?? "";
+  const [storedDrafts] = useState(() =>
+    readCommentDrafts(draftOwnerId, snippetId),
+  );
+  const storedComment = Object.values(storedDrafts.newComments).at(-1);
+  // Hiding it keeps what was typed, only Cancel and posting throw it away.
+  const [composer, setComposer] = useState<{
+    target: CommentTarget;
+    open: boolean;
+  } | null>(storedComment ? { target: storedComment.target, open: true } : null);
+  const target = composer?.open ? composer.target : null;
+  const [draft, setDraft] = useState(storedComment?.message ?? "");
   const [savingNew, setSavingNew] = useState(false);
-  const [replyDrafts, setReplyDrafts] = useState<Record<string, string>>({});
+  const [replyDrafts, setReplyDrafts] = useState<Record<string, string>>(
+    storedDrafts.replies,
+  );
   const [savingIds, setSavingIds] = useState<string[]>([]);
-  const [editingId, setEditingId] = useState<string | null>(null);
-  const [editDraft, setEditDraft] = useState("");
+  const [editingId, setEditingId] = useState<string | null>(
+    storedDrafts.edit?.messageId ?? null,
+  );
+  const [editDraft, setEditDraft] = useState(storedDrafts.edit?.message ?? "");
   const base = `/snippets/${snippetId}/comments`;
 
   const reload = async () => {
@@ -93,9 +116,53 @@ export function useSnippetComments(snippetId: string, ownerId: string) {
     [snippetId, comments],
   );
 
-  const toggleComment = useStableCallback((next: CommentTarget) => {
-    setTarget((current) => (current && sameTarget(current, next) ? null : next));
+  // Until the comments load, an edit cannot be told from an untouched message.
+  const editUnchanged =
+    editDraft.trim() ===
+    comments.find((comment) => comment.id === editingId)?.message.trim();
+  useEffect(() => {
+    writeCommentDrafts(draftOwnerId, snippetId, {
+      newComments: composer
+        ? {
+            [targetKey(composer.target)]: {
+              target: composer.target,
+              message: draft,
+            },
+          }
+        : {},
+      openTargetKey: target && targetKey(target),
+      replies: replyDrafts,
+      edit:
+        editingId && !editUnchanged
+          ? { messageId: editingId, message: editDraft }
+          : null,
+    });
+  }, [composer, draft, replyDrafts, editingId, editDraft, editUnchanged]);
+
+  const stopScrollRef = useRef<(() => void) | null>(null);
+  useDraftRestore({
+    drafts: storedDrafts,
+    loaded,
+    threads,
+    expansion,
+    show: ({ anchorId }) => {
+      stopScrollRef.current = highlightOncePresent(anchorId);
+      return true;
+    },
   });
+  useEffect(() => () => stopScrollRef.current?.(), []);
+
+  const toggleComment = useStableCallback((next: CommentTarget) => {
+    setComposer((current) => ({
+      target: next,
+      open: !(current?.open && sameTarget(current.target, next)),
+    }));
+  });
+
+  const closeComposer = () => {
+    setComposer(null);
+    setDraft("");
+  };
 
   const addComment = async (message: string) => {
     if (!target || !idToken) {
@@ -107,8 +174,7 @@ export function useSnippetComments(snippetId: string, ownerId: string) {
         method: "POST",
         body: JSON.stringify({ ...target, message }),
       });
-      setTarget(null);
-      setDraft("");
+      closeComposer();
       await reload();
     } catch (error) {
       showToast(errorText(error, t), "danger");
@@ -212,7 +278,7 @@ export function useSnippetComments(snippetId: string, ownerId: string) {
       }}
       renderMarkdown={(value) => <MarkdownView value={value} />}
       onDraftChange={setDraft}
-      onCancel={() => setTarget(null)}
+      onCancel={closeComposer}
       onSubmit={(message) => void addComment(message)}
     />
   );
@@ -231,6 +297,7 @@ export function useSnippetComments(snippetId: string, ownerId: string) {
         newReplyCount={() => 0}
         renderReplyForm={(thread) => (
           <CommentReplyForm
+            commentId={thread.commentId}
             draft={replyDrafts[thread.commentId] ?? ""}
             saving={savingIds.includes(`reply:${thread.commentId}`)}
             currentUser={reviewUserSummaryOf(currentUser)}
@@ -250,6 +317,9 @@ export function useSnippetComments(snippetId: string, ownerId: string) {
   return {
     loaded,
     threads,
+    /** The commit holding the message left unposted, to open on it. */
+    draftCommitKey: draftLocations(storedDrafts, threads)[0]?.target
+      .commitHash,
     target,
     toggleComment,
     renderComposer,

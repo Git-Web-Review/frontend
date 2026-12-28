@@ -1,6 +1,10 @@
 import { useState, type ReactNode } from "react";
 import { useI18n } from "../../i18n/I18nProvider";
+import { composerAnchorId } from "./comment-drafts";
 import { MentionTextarea } from "./MentionTextarea";
+
+// One choice for every comment, kept in this browser.
+const previewStorageKey = "comment-preview";
 
 /** The comment being written, with its rendered markdown beside it on demand. */
 export function InlineCommentComposer({
@@ -27,12 +31,19 @@ export function InlineCommentComposer({
   onSubmit: (message: string) => void;
 }) {
   const { t } = useI18n();
-  const [previewing, setPreviewing] = useState(false);
+  const [previewing, setPreviewing] = useState(
+    () => localStorage.getItem(previewStorageKey) === "open",
+  );
   // `draft` only follows once typing pauses; the preview tracks each keystroke.
   const [liveDraft, setLiveDraft] = useState(draft);
 
+  const togglePreview = () => {
+    setPreviewing(!previewing);
+    localStorage.setItem(previewStorageKey, previewing ? "closed" : "open");
+  };
+
   return (
-    <div className="diff-inline-comment-panel">
+    <div className="diff-inline-comment-panel" id={composerAnchorId}>
       <div className="diff-inline-comment-editor">
         <div className="diff-inline-comment-split">
           <MentionTextarea
@@ -58,7 +69,7 @@ export function InlineCommentComposer({
               previewing ? " active" : ""
             }`}
             type="button"
-            onClick={() => setPreviewing((value) => !value)}
+            onClick={togglePreview}
           >
             <i className="bi bi-layout-split" aria-hidden="true" />
             {t("commentPreview")}

@@ -26,7 +26,17 @@ export function SnippetCommits({
   comments: SnippetComments;
 }) {
   const { t } = useI18n();
-  const [activeIndex, setActiveIndex] = useState(0);
+  /** What comments point at: the hash, else the commit's place. */
+  const commitKey = (item: SnippetCommit, index: number) =>
+    item.hash ?? `#${index}`;
+  const [activeIndex, setActiveIndex] = useState(() =>
+    Math.max(
+      0,
+      commits.findIndex(
+        (item, index) => commitKey(item, index) === comments.draftCommitKey,
+      ),
+    ),
+  );
   const [navOpen, setNavOpen] = useState(false);
   const navRef = useRef<HTMLDivElement | null>(null);
   useCloseMenusOnOutsideClick(navOpen, [
@@ -40,9 +50,6 @@ export function SnippetCommits({
     );
   }
 
-  /** What comments point at: the hash, else the commit's place. */
-  const commitKey = (item: SnippetCommit, index: number) =>
-    item.hash ?? `#${index}`;
   const threadCount = (item: SnippetCommit, index: number) =>
     comments.threads.filter(
       (thread) => thread.commitHash === commitKey(item, index),

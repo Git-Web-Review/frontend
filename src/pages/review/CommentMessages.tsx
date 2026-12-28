@@ -4,6 +4,7 @@ import { UserAvatar } from "../../components/UserAvatar";
 import { useI18n } from "../../i18n/I18nProvider";
 import type { ReviewComment, ReviewUserSummary } from "../../types/api";
 import { MarkdownView } from "./MarkdownView";
+import { editAnchorId } from "./comment-drafts";
 import { MentionTextarea } from "./MentionTextarea";
 import {
   threadReplies,
@@ -41,7 +42,7 @@ function MessageEditor({
   const savingEdit = actions.savingEditCommentIds.includes(comment.id);
 
   return (
-    <div className="review-comment-edit">
+    <div className="review-comment-edit" id={editAnchorId(comment.id)}>
       <MentionTextarea
         className="form-control form-control-sm"
         rows={3}

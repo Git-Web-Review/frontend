@@ -6,6 +6,7 @@ import { DateTimeText } from "../../components/DateTimeText";
 import { useI18n } from "../../i18n/I18nProvider";
 import type { CommitLogLinkRule, Snippet } from "../../types/api";
 import { snippetFileLink } from "./snippet-links";
+import { clearCommentDrafts } from "../review/comment-drafts";
 import { errorText, userLabel } from "../review/review-display";
 import { parseSnippet } from "./parse-snippet";
 import { SnippetViewSkeleton } from "./SnippetViewSkeleton";
@@ -133,6 +134,7 @@ export function SnippetViewPage() {
               disabled={actions.deletingId === snippet.id}
               onClick={async () => {
                 if (await actions.remove(snippet.id)) {
+                  clearCommentDrafts(currentUser?.id ?? "", snippet.id);
                   navigate("/snippet");
                 }
               }}
